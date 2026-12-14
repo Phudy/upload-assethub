@@ -173,7 +173,7 @@ function hudBoot(){
     el.classList.add('out');
     setTimeout(() => el.remove(), 750);
     removeEventListener('keydown', close, true);
-    decodeText(document.querySelector('.brand h1 b'));
+    hudDecode(document.querySelector('.brand h1 b'));
   };
   el.addEventListener('click', close);
   addEventListener('keydown', close, true);
@@ -183,7 +183,7 @@ function hudBoot(){
 /* ---------- ข้อความถอดรหัส · ใช้กับข้อความละติน/ตัวเลขเท่านั้น
    (สระและวรรณยุกต์ไทยสุ่มสลับแล้วอ่านไม่ออก) ---------- */
 const GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%/<>';
-function decodeText(el, ms = 650){
+function hudDecode(el, ms = 650){
   if (!el || !motionOk()) return;
   const nodes = [];
   const walk = n => n.nodeType === 3 ? nodes.push([n, n.textContent]) : n.childNodes.forEach(walk);

@@ -78,6 +78,6 @@ function wowSynced(rows, secs, blind){
   void card.offsetWidth;                            // รีสตาร์ตแอนิเมชันถ้าส่งซ้ำ
   $('#mHolo').innerHTML = `${blind ? 'SENT' : 'SYNCED'} · <b>${fmtInt(rows)}</b> ROWS · <b>${secs.toFixed(1)}s</b>`;
   $('#mHolo').classList.add('on');
-  if (typeof decodeText === 'function') decodeText($('#mHolo'), 900);
+  if (typeof hudDecode === 'function') hudDecode($('#mHolo'), 900);
   if (motionOk()) card.classList.add('synced');
 }

@@ -125,3 +125,19 @@ test('Apps Script มีคำสั่งครบทุกโหมด', () =>
   }
   assert.ok(!gs.includes('</' + 'script>'), 'ห้ามมี </script> ใน Code.gs');
 });
+
+test('ชื่อระดับบนสุดไม่ซ้ำข้ามไฟล์ใน src · ทุกไฟล์แชร์ global ตัวที่โหลดทีหลังจะทับตัวเดิมเงียบ ๆ', () => {
+  // เคยพัง: 23-hud.js ประกาศ function decodeText ทับตัวถอดรหัส .xls ใน 05-parse.js
+  // อาการคือ HUB1/HUB2 แบบ .xls อัปโหลดไม่ได้ "Cannot read properties of undefined (reading 'forEach')"
+  const seen = new Map(), dup = [];
+  const re = /^(?:async\s+)?(?:function\s*\*?\s*([A-Za-z_$][\w$]*)|(?:const|let|var|class)\s+([A-Za-z_$][\w$]*))/gm;
+  for (const f of fs.readdirSync(path.join(root, 'src')).sort()) {
+    const body = fs.readFileSync(path.join(root, 'src', f), 'utf8');
+    for (const m of body.matchAll(re)) {
+      const name = m[1] || m[2];
+      if (seen.has(name)) dup.push(`${name} (${seen.get(name)} กับ ${f})`);
+      else seen.set(name, f);
+    }
+  }
+  assert.deepEqual(dup, [], 'ชื่อซ้ำ: ' + dup.join(', '));
+});
