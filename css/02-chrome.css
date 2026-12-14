@@ -1,0 +1,38 @@
+/* ---------- chrome ---------- */
+.topbar{
+  position:sticky;top:0;z-index:60;background:var(--bg);
+  border-bottom:1px solid var(--line);
+}
+.topbar .in{max-width:1440px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.mark{width:30px;height:30px;flex:none}
+.brand h1{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.brand small{display:block;font-size:11.5px;color:var(--muted);font-weight:300;line-height:1.3}
+.steps{display:flex;align-items:center;gap:6px;margin-left:12px}
+.step{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--faint)}
+.step i{width:20px;height:20px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-style:normal}
+.step.on{color:var(--text)} .step.on i{border-color:var(--brand);color:var(--brand)}
+.step.done i{background:var(--brand);border-color:var(--brand);color:#fff}
+.step em{width:22px;height:1px;background:var(--line2);display:block}
+.grow{flex:1}
+.iconbtn{
+  background:transparent;border:1px solid var(--line);color:var(--muted);
+  width:34px;height:34px;border-radius:8px;cursor:pointer;display:grid;place-items:center;transition:.15s
+}
+.iconbtn:hover{color:var(--brand);border-color:var(--brand)}
+
+.page{max-width:1440px;margin:0 auto;padding:30px 22px 120px}
+
+/* ---------- buttons ---------- */
+.btn{
+  border:1px solid transparent;border-radius:8px;padding:9px 16px;font-size:13.5px;font-weight:500;
+  cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:8px;white-space:nowrap
+}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-p{background:var(--brand);color:#fff}
+.btn-p:hover:not(:disabled){filter:brightness(1.12)}
+.btn-g{background:transparent;color:var(--text);border-color:var(--line2)}
+.btn-g:hover:not(:disabled){border-color:var(--brand);color:var(--brand)}
+.btn-a{background:var(--amber);color:#231502}
+.btn-a:hover:not(:disabled){filter:brightness(1.08)}
+.btn-s{padding:5px 10px;font-size:12px}

@@ -1,0 +1,61 @@
+/* ---------- custom cursor · HUD สามเหลี่ยม ---------- */
+html.cur-on, html.cur-on body{
+  cursor:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M3%202%20L24%2014%20L14%2016%20L9%2025%20Z%22%20fill%3D%22%238B5CF6%22%20stroke%3D%22%2312101F%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M6.5%206%20L17%2012%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E") 2 2, auto
+}
+html.cur-on[data-theme=light], html.cur-on[data-theme=light] body{
+  cursor:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M3%202%20L24%2014%20L14%2016%20L9%2025%20Z%22%20fill%3D%22%238B5CF6%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M6.5%206%20L17%2012%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E") 2 2, auto
+}
+html.cur-on button, html.cur-on a, html.cur-on select, html.cur-on summary,
+html.cur-on .tab, html.cur-on .port, html.cur-on .dzhero, html.cur-on .chk,
+html.cur-on .ddm, html.cur-on .ddbtn, html.cur-on .chip button,
+html.cur-on [role="button"], html.cur-on .vhead .h[data-s]{cursor:pointer}
+html.cur-on input[type=text], html.cur-on input[type=password]{cursor:text}
+html.cur-on .vt .c{cursor:cell}
+html.cur-on .vt .c[contenteditable="true"]{cursor:text}
+html.cur-on .vt .c.locked{cursor:not-allowed}
+html.cur-on.busy, html.cur-on.busy *{cursor:progress}
+
+/* ---------- cursor effects ---------- */
+.panel,.card,.kpi,.issue,.mcard,.port,.dzhero{position:relative}
+.panel::before,.card::before,.kpi::before,.issue::before,.mcard::before,.port::before,.dzhero::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+  opacity:0;transition:opacity .3s;
+  background:radial-gradient(300px circle at var(--gx,50%) var(--gy,50%),
+    color-mix(in srgb,var(--brand) 16%,transparent), transparent 62%)
+}
+.fx-on::before{opacity:1}
+.panel>*,.card>*,.kpi>*,.issue>*,.port>*,.dzhero>*{position:relative;z-index:1}
+
+.xhair{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none;display:none}
+.vt.fx-cross .xhair{display:block}
+.xhair i{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+.xhair .xh{height:1px;background:linear-gradient(90deg,transparent,var(--brand) 18%,var(--brand) 82%,transparent);opacity:.32}
+.xhair .xv{width:1px;background:linear-gradient(180deg,transparent,var(--brand) 18%,var(--brand) 82%,transparent);opacity:.32}
+
+.cellchip{
+  position:fixed;z-index:130;pointer-events:none;display:none;
+  background:var(--surface);border:1px solid var(--line2);border-radius:8px;
+  padding:5px 10px;font-size:11.5px;box-shadow:var(--shadow);white-space:nowrap;
+  transform:translate(14px,16px)
+}
+.cellchip.on{display:block}
+.cellchip b{font-weight:600}
+.cellchip em{font-style:normal;font-family:var(--mono);color:var(--muted);margin-left:6px}
+.cellchip .lk{color:var(--amber);margin-left:6px}
+.cellchip .ed{color:var(--ok);margin-left:6px}
+
+.spark{position:fixed;z-index:140;width:5px;height:5px;border-radius:50%;pointer-events:none}
+
+.cursorglow{
+  position:fixed;left:0;top:0;width:380px;height:380px;margin:-190px 0 0 -190px;
+  border-radius:50%;pointer-events:none;z-index:45;opacity:0;transition:opacity .45s ease;
+  mix-blend-mode:screen;will-change:transform;
+  background:radial-gradient(circle,
+    rgba(168,85,247,.30) 0%, rgba(139,92,246,.16) 34%, rgba(34,211,238,.07) 55%, transparent 70%)
+}
+.cursorglow.on{opacity:1}
+[data-theme=light] .cursorglow{
+  mix-blend-mode:multiply;
+  background:radial-gradient(circle,
+    rgba(124,58,237,.12) 0%, rgba(124,58,237,.06) 40%, transparent 70%)
+}

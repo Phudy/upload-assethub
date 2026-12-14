@@ -1,0 +1,17 @@
+node_modules/
+build-src/
+
+# ข้อมูลจริงของ กฟภ. ห้ามขึ้น git
+# ไฟล์ HR มีชื่อพนักงานจริงราว 2,200 คน
+fixtures/real/
+*.xls
+*.xlsx
+!fixtures/*.json
+
+# ค่าตั้งค่าส่วนตัว
+.env
+.DS_Store
+
+# ไฟล์ชั่วคราว / สำเนาสำรอง
+~$*
+*.tgz

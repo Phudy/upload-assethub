@@ -1,0 +1,19 @@
+{
+  "name": "peac3-asset-hub-builder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ระบบสร้างข้อมูล Asset Hub · รวม HUB1 HUB2 HR เป็นตาราง Data ของ กฟก.3",
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "build": "node tools/build.mjs",
+    "fixtures": "node tools/make-fixtures.mjs",
+    "test": "node tools/build.mjs && node --test tests/logic.test.mjs tests/build.test.mjs",
+    "test:app": "npm run build && node --test tests/smoke.test.mjs",
+    "test:all": "npm run build && node --test tests/"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0",
+    "xlsx": "^0.18.5"
+  }
+}

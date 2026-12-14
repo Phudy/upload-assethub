@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เลือกรูปทรงเคอร์เซอร์ · Asset Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#12101F; --surface:#1A182C; --surface2:#221F39; --line:#2F2B4C; --line2:#3B3660;
+  --text:#EDEAF7; --muted:#9A93BC; --faint:#6E6790; --brand:#8B5CF6; --brand2:#C4A5FF;
+  --mono:'IBM Plex Mono',monospace;
+}
+[data-theme=light]{
+  --bg:#F6F5FB; --surface:#FFF; --surface2:#F2F0FA; --line:#E4E0F0; --line2:#D3CDE8;
+  --text:#1C1930; --muted:#615C7F; --faint:#8A85A6; --brand:#7C3AED; --brand2:#5B21B6;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:'IBM Plex Sans Thai',system-ui,sans-serif;font-weight:300;font-size:15px;line-height:1.6
+}
+.wrap{max-width:1080px;margin:0 auto;padding:38px 22px 70px}
+h1{font-size:24px;font-weight:600;margin:0 0 6px}
+.lede{color:var(--muted);margin:0 0 6px;max-width:70ch}
+.bar{display:flex;gap:10px;align-items:center;margin:20px 0 26px;flex-wrap:wrap}
+button{
+  font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;border-radius:8px;
+  padding:8px 14px;border:1px solid var(--line2);background:transparent;color:var(--text)
+}
+button:hover{border-color:var(--brand);color:var(--brand)}
+button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card h3{margin:0;font-size:15px;font-weight:600}
+.card .no{font-family:var(--mono);font-size:11px;color:var(--brand);letter-spacing:.04em}
+.head{padding:15px 18px 12px;border-bottom:1px solid var(--line)}
+.head p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+
+.stage{
+  height:190px;display:flex;align-items:center;justify-content:center;gap:26px;
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0/22px 22px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0/22px 22px,
+    var(--surface2);
+  background-blend-mode:normal;position:relative
+}
+.stage::after{
+  content:'เลื่อนเมาส์เข้ามาลอง';position:absolute;bottom:9px;left:0;right:0;text-align:center;
+  font-size:11px;color:var(--faint);letter-spacing:.02em
+}
+.big{filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.sizes{display:flex;align-items:flex-end;gap:16px}
+.sizes figure{margin:0;text-align:center}
+.sizes figcaption{font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:7px}
+
+.note{margin-top:26px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);
+  border-left:3px solid var(--brand);border-radius:12px;font-size:13px;color:var(--muted)}
+.note b{color:var(--text);font-weight:500}
+.note ul{margin:8px 0 0;padding-left:20px}
+.note li{margin-bottom:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>เลือกรูปทรงเคอร์เซอร์</h1>
+  <p class="lede">ทั้งหกแบบวาดเองเป็น SVG ขนาด 32×32 ฝังตรงเข้าไปใน CSS ตัวชี้จะขยับตามเมาส์ของระบบ ไม่มีความหน่วง เลื่อนเมาส์เข้าไปในกรอบตารางของแต่ละแบบเพื่อลองของจริง</p>
+
+  <div class="bar">
+    <button id="themeBtn">สลับเป็นธีมสว่าง</button>
+    <span style="color:var(--muted);font-size:12.5px">ลองทั้งสองธีม เพราะบางแบบกลืนกับพื้นหลังสว่าง</span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="note">
+    <b>ข้อจำกัดที่ควรรู้ก่อนเลือก</b>
+    <ul>
+      <li>ขนาดใช้ได้จริงคือ 32×32 พิกเซล ใหญ่กว่านี้บางเบราว์เซอร์จะไม่แสดงเลยแล้วตกกลับไปเป็นลูกศรปกติ แสงเรืองจึงต้องวาดไว้ในกรอบ ล้นออกมาไม่ได้</li>
+      <li>ขยับไม่ได้ ไม่มีอนิเมชัน ถ้าอยากได้แบบเต้นหรือหมุนต้องวาดเองใน DOM ซึ่งจะตามหลังเมาส์จริงเสมอ</li>
+      <li>จุดชี้ต้องกำหนดให้ตรงปลาย ไม่งั้นคลิกเพี้ยน ในนี้ตั้งไว้ให้แล้วทุกแบบ</li>
+      <li>ถ้าเลือกแบบเป้าเล็งหรือเฮกซ์ จุดชี้จะอยู่กลางรูป เหมาะกับงานตารางเพราะเล็งเซลล์ได้แม่น</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const SHAPES = [
+  {
+    no:'01', name:'นีออนแอร์โรว์', hot:[2,2],
+    desc:'ลูกศรคมสีม่วงไล่เฉด มีขอบเรืองอ่อน ๆ เข้ากับธีมที่สุด ปลอดภัยและอ่านง่าย',
+    svg:(c)=>`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#C4A5FF"/><stop offset=".55" stop-color="#8B5CF6"/><stop offset="1" stop-color="#22D3EE"/>
+        </linearGradient>
+      </defs>
+      <path d="M3 2 L3 24 L9.5 18.5 L13.5 27 L17.5 25 L13.5 17 L22 16.5 Z"
+        fill="url(#g)" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M5 5.5 L5 19 L9.2 15.4" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    no:'02', name:'เป้าเล็ง', hot:[16,16],
+    desc:'วงเล็บสี่มุมกับจุดกลาง แบบเกมยิง จุดชี้อยู่กลางพอดี เล็งเซลล์ในตารางได้แม่นที่สุด',
+    svg:(c)=>`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+      <g fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round">
+        <path d="M16 4.5v5M16 22.5v5M4.5 16h5M22.5 16h5"/>
+      </g>
+      <g fill="none" stroke="#8B5CF6" stroke-width="1.8" stroke-linecap="round">
+        <path d="M16 4.5v5M16 22.5v5M4.5 16h5M22.5 16h5"/>
+      </g>
+      <circle cx="16" cy="16" r="2.6" fill="#22D3EE" stroke="${c}" stroke-width="1.3"/>
+    </svg>`
+  },
+  {
+    no:'03', name:'คริสตัล', hot:[2,2],
+    desc:'ลูกศรเหลี่ยมมุมมีไฮไลต์เหมือนอัญมณี กลิ่นอาย RPG มีมิติที่สุดในชุดนี้',
+    svg:(c)=>`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+      <path d="M3 2 L3 25 L10 18 L14 27 L19 24.5 L15 16.5 L23 15 Z" fill="#4C1D95" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M3 2 L3 25 L10 18 Z" fill="#C4A5FF"/>
+      <path d="M3 2 L23 15 L15 16.5 Z" fill="#8B5CF6"/>
+      <path d="M14 27 L15 16.5 L19 24.5 Z" fill="#22D3EE" fill-opacity=".85"/>
+    </svg>`
+  },
+  {
+    no:'04', name:'HUD สามเหลี่ยม', hot:[2,2],
+    desc:'สามเหลี่ยมตันเรียบ มีร่องบากที่ท้าย ดูสะอาดแบบ HUD ยานอวกาศ รบกวนสายตาน้อยสุด',
+    svg:(c)=>`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+      <path d="M3 2 L24 14 L14 16 L9 25 Z" fill="#8B5CF6" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M6.5 6 L17 12" stroke="#fff" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    no:'05', name:'สายฟ้า', hot:[2,2],
+    desc:'ลูกศรที่หางเป็นสายฟ้าสีเหลืองอำพัน ล้อกับงานไฟฟ้าของ กฟภ. โดดเด่นสุดในชุด',
+    svg:(c)=>`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+      <path d="M3 2 L3 22 L8.5 17 L11 23 L15 21 L12.5 15.5 L20 14.5 Z" fill="#8B5CF6" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M21 17 L16.5 23.5 L20 24 L17 30 L24 22.5 L20.5 22 L23.5 17.5 Z" fill="#F59E0B" stroke="${c}" stroke-width="1.3" stroke-linejoin="round"/>
+    </svg>`
+  },
+  {
+    no:'06', name:'เฮกซ์วงจร', hot:[16,16],
+    desc:'หกเหลี่ยมกลวงมีขาวงจรยื่นออกสี่ทิศ จุดชี้อยู่กลาง กลิ่นอายเทคโนโลยีและงานระบบ',
+    svg:(c)=>`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+      <g stroke="${c}" stroke-width="3.2" stroke-linecap="round">
+        <path d="M16 3v4M16 25v4M3 16h4M25 16h4"/>
+      </g>
+      <g stroke="#22D3EE" stroke-width="1.5" stroke-linecap="round">
+        <path d="M16 3v4M16 25v4M3 16h4M25 16h4"/>
+      </g>
+      <path d="M16 7.5 L23 11.7 L23 20.3 L16 24.5 L9 20.3 L9 11.7 Z"
+        fill="none" stroke="${c}" stroke-width="3.4" stroke-linejoin="round"/>
+      <path d="M16 7.5 L23 11.7 L23 20.3 L16 24.5 L9 20.3 L9 11.7 Z"
+        fill="rgba(139,92,246,.35)" stroke="#8B5CF6" stroke-width="1.7" stroke-linejoin="round"/>
+      <circle cx="16" cy="16" r="1.7" fill="#C4A5FF"/>
+    </svg>`
+  }
+];
+
+const outline = () => document.documentElement.dataset.theme === 'dark' ? '#12101F' : '#FFFFFF';
+const uri = (svg) => 'url("data:image/svg+xml;utf8,'
+  + encodeURIComponent(svg).replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29')
+  + '")';
+
+function render(){
+  const c = outline();
+  document.getElementById('grid').innerHTML = SHAPES.map(s => {
+    const svg = s.svg(c);
+    const big = svg.replace('width="32" height="32"','width="128" height="128"').replace(/id="g"/g,`id="g${s.no}"`).replace(/url\(#g\)/g,`url(#g${s.no})`);
+    const mid = svg.replace('width="32" height="32"','width="64" height="64"').replace(/id="g"/g,`id="h${s.no}"`).replace(/url\(#g\)/g,`url(#h${s.no})`);
+    return `<div class="card">
+      <div class="head">
+        <span class="no">${s.no}</span>
+        <h3>${s.name}</h3>
+        <p>${s.desc}</p>
+      </div>
+      <div class="stage" data-i="${s.no}">
+        <div class="sizes">
+          <figure class="big">${big}<figcaption>4×</figcaption></figure>
+          <figure>${mid}<figcaption>2×</figcaption></figure>
+          <figure>${svg}<figcaption>ขนาดจริง</figcaption></figure>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // ตั้ง cursor ผ่าน property แทนแอตทริบิวต์ เพราะ data URI มีเครื่องหมายคำพูดอยู่ข้างใน
+  document.querySelectorAll('.stage').forEach((el, i) => {
+    const s = SHAPES[i];
+    el.style.cursor = `${uri(s.svg(c))} ${s.hot[0]} ${s.hot[1]}, auto`;
+  });
+}
+document.getElementById('themeBtn').onclick = (e) => {
+  const d = document.documentElement;
+  d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark';
+  e.target.textContent = d.dataset.theme === 'dark' ? 'สลับเป็นธีมสว่าง' : 'สลับเป็นธีมมืด';
+  render();
+};
+render();
+</script>
+</body>
+</html>

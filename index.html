@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบสร้างข้อมูล Asset Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="css/01-tokens.css">
+<link rel="stylesheet" href="css/02-chrome.css">
+<link rel="stylesheet" href="css/03-import.css">
+<link rel="stylesheet" href="css/04-workspace.css">
+<link rel="stylesheet" href="css/05-table.css">
+<link rel="stylesheet" href="css/06-quality.css">
+<link rel="stylesheet" href="css/07-cursor.css">
+<link rel="stylesheet" href="css/08-editing.css">
+<link rel="stylesheet" href="css/09-portal.css">
+<link rel="stylesheet" href="css/10-datepicker.css">
+<link rel="stylesheet" href="css/11-settings.css">
+<link rel="stylesheet" href="css/12-modal.css">
+<link rel="stylesheet" href="css/13-bars.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="in">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="8" stroke="var(--brand)" stroke-width="1.5"/>
+        <path d="M9 10h5M9 16h5M9 22h5M14 10c5 0 4 6 9 6M14 16h9M14 22c5 0 4-6 9-6" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="23" cy="16" r="2.6" fill="var(--brand)"/>
+      </svg>
+      <div>
+        <h1>ระบบสร้างข้อมูล Asset Hub</h1>
+        <small>รวม HUB1 · HUB2 · HR เป็นตาราง Data ชุดเดียว</small>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step on" id="st1"><i>1</i>นำเข้าไฟล์</div><em></em>
+      <div class="step" id="st2"><i>2</i>รวมข้อมูล</div><em></em>
+      <div class="step" id="st3"><i>3</i>ตรวจและส่งออก</div>
+    </div>
+    <div class="grow"></div>
+    <button class="btn btn-g btn-s" id="resetTxt" style="margin-right:2px">ล้างข้อมูล</button>
+    <button class="iconbtn" id="reset" title="ล้างข้อมูล · ไม่กระทบค่าตั้งค่า">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>
+    </button>
+    <button class="iconbtn" id="theme" title="สลับธีมสว่าง/มืด">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="page">
+
+  <button class="dzhero" id="dz">
+    <span class="ico">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5-5 5 5"/><path d="M12 5v13"/>
+      </svg>
+    </span>
+    <span>
+      <h2>ลากไฟล์ทั้ง 3 มาวางตรงไหนก็ได้ในหน้านี้</h2>
+      <p>หรือคลิกเพื่อเลือกไฟล์ ระบบจะแยกเองว่าไฟล์ไหนคือ HUB1 HUB2 หรือ HR</p>
+      <span class="fmt"><span>HUB1 .xls</span><span>HUB2 .xls</span><span>HR .xlsx</span></span>
+    </span>
+  </button>
+
+  <div class="import" id="importArea">
+    <div class="ports">
+      <div class="port" id="port-hub1" tabindex="0" role="button">
+        <div class="tag">HUB1</div>
+        <div><h3>รายงานสินทรัพย์ตามศูนย์ต้นทุน</h3><p class="note" data-note>คลิกเพื่อเลือกไฟล์ · .xls / .xlsx</p></div>
+        <div class="cnt" data-cnt></div>
+      </div>
+      <div class="port" id="port-hub2" tabindex="0" role="button">
+        <div class="tag">HUB2</div>
+        <div><h3>ยอดสินทรัพย์คงเหลือ · สถานะและคลาส</h3><p class="note" data-note>คลิกเพื่อเลือกไฟล์ · .xls / .xlsx</p></div>
+        <div class="cnt" data-cnt></div>
+      </div>
+      <div class="port" id="port-hr" tabindex="0" role="button">
+        <div class="tag">HR</div>
+        <div><h3>ทะเบียนพนักงาน</h3><p class="note" data-note>คลิกเพื่อเลือกไฟล์ · .xlsx</p></div>
+        <div class="cnt" data-cnt></div>
+      </div>
+    </div>
+
+    <div class="wirebox">
+      <svg viewBox="0 0 80 200" preserveAspectRatio="none" aria-hidden="true">
+        <path class="wire" id="w1" d="M0,32 C40,32 40,100 80,100"/>
+        <path class="wire" id="w2" d="M0,100 L80,100"/>
+        <path class="wire" id="w3" d="M0,168 C40,168 40,100 80,100"/>
+      </svg>
+    </div>
+
+    <div class="panel">
+      <h3>รวมข้อมูล</h3>
+      <p class="sub">ต่อ HUB2 และ HR เข้ากับ HUB1 ด้วย ASS.NO. และ Pers.No.</p>
+      <div class="field ddfield">
+        <label for="dataDate">Data Date · วันสิ้นเดือนที่ใช้เป็นข้อมูล ณ วันนั้น</label>
+        <button class="ddbtn" id="ddBtn" type="button">
+          <span class="ddcal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>
+            </svg>
+          </span>
+          <span class="ddtxt">
+            <b id="ddLong">—</b>
+            <em id="ddRaw"></em>
+          </span>
+          <span class="ddchev">▾</span>
+        </button>
+        <input type="text" id="dataDate" class="ddinput" placeholder="เช่น 31/7/2569">
+
+        <div class="ddpop" id="ddPop">
+          <div class="ddhead">
+            <button type="button" class="ddnav" id="ddPrev" aria-label="ปีก่อนหน้า">‹</button>
+            <span class="ddyear"><b id="ddYear">2569</b><em>พ.ศ.</em></span>
+            <button type="button" class="ddnav" id="ddNext" aria-label="ปีถัดไป">›</button>
+          </div>
+          <div class="ddgrid" id="ddGrid"></div>
+          <div class="ddfoot">
+            <div class="ddquick">
+              <button type="button" class="ddq" data-q="prev">สิ้นเดือนที่แล้ว</button>
+              <button type="button" class="ddq" data-q="this">สิ้นเดือนนี้</button>
+            </div>
+            <div class="ddseg" id="ddSeg">
+              <button type="button" data-f="slash" class="on">31/7/2569</button>
+              <button type="button" data-f="long">31 กรกฎาคม 2569</button>
+            </div>
+            <button type="button" class="ddtype" id="ddType">พิมพ์เอง</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-p" id="run" style="width:100%;justify-content:center" disabled>รวมข้อมูล</button>
+      <div class="pbar"><i id="pb"></i></div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <div class="ws" id="ws">
+    <div class="tabs">
+      <button class="tab on" data-view="dash">แดชบอร์ด</button>
+      <button class="tab" data-view="table">ตารางข้อมูล<span id="tabCount"></span></button>
+      <button class="tab" data-view="pivot">สรุปตามกลุ่ม</button>
+      <button class="tab" data-view="qa">คุณภาพข้อมูล<span id="tabIssues"></span></button>
+      <button class="tab" data-view="sheet">ตั้งค่า</button>
+    </div>
+
+    <!-- dashboard -->
+    <div class="view on" id="v-dash">
+      <div class="kpis" id="kpis"></div>
+      <div class="cards">
+        <div class="card">
+          <h4>สัดส่วนตามสถานะ</h4>
+          <p class="cap">นับจำนวนรายการ</p>
+          <div class="donutwrap"><div id="donut"></div><div class="legend" id="donutLegend"></div></div>
+        </div>
+        <div class="card">
+          <h4>หมวดสินทรัพย์ที่มีมูลค่าตามบัญชีสูงสุด</h4>
+          <p class="cap">10 อันดับแรก</p>
+          <div class="blist" id="topClass"></div>
+        </div>
+        <div class="card">
+          <h4>ศูนย์ต้นทุนที่ถือครองมูลค่าสูงสุด</h4>
+          <p class="cap">10 อันดับแรก</p>
+          <div class="blist" id="topCc"></div>
+        </div>
+        <div class="card">
+          <h4>มูลค่าการได้มาแยกตามปี</h4>
+          <p class="cap">10 ปีล่าสุดที่มีข้อมูล</p>
+          <div class="blist" id="byYear"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- table -->
+    <div class="view" id="v-table">
+      <div class="bar">
+        <input type="text" id="q" placeholder="ค้นหา เลขสินทรัพย์ · คำอธิบาย · ชื่อพนักงาน · ศูนย์ต้นทุน  (กด / เพื่อโฟกัส)">
+        <select id="fStatus"><option value="">ทุกสถานะ</option></select>
+        <select id="fClass"><option value="">ทุกคลาส</option></select>
+        <select id="fCc"><option value="">ทุกศูนย์ต้นทุน</option></select>
+        <select id="fYear"><option value="">ทุกปีที่ได้มา</option></select>
+        <select id="fOwner">
+          <option value="">ผู้ครอบครองทั้งหมด</option>
+          <option value="has">ระบุผู้ครอบครองแล้ว</option>
+          <option value="none">ยังไม่ระบุผู้ครอบครอง</option>
+        </select>
+        <button class="btn btn-g" data-edit="main">แก้ไขตาราง</button>
+        <div class="pop">
+          <button class="btn btn-g" id="colBtn">คอลัมน์</button>
+          <div class="popmenu" id="colMenu"></div>
+        </div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="vt" id="vt">
+        <div class="vhead" id="vhead"></div>
+        <div class="vbody" id="vbody"></div>
+        <div class="empty" id="vempty" style="display:none">ไม่พบแถวที่ตรงกับเงื่อนไข</div>
+      </div>
+      <div class="tfoot">
+        <span id="tinfo"></span>
+        <span id="tsum"></span>
+      </div>
+    </div>
+
+    <!-- pivot -->
+    <div class="view" id="v-pivot">
+      <div class="bar">
+        <select id="pGroup"></select>
+        <select id="pSort">
+          <option value="3">เรียงตามมูลค่าตามบัญชี</option>
+          <option value="1">เรียงตามมูลค่าการได้มา</option>
+          <option value="0">เรียงตามจำนวนรายการ</option>
+          <option value="k">เรียงตามชื่อกลุ่ม</option>
+        </select>
+        <div class="grow"></div>
+        <button class="btn btn-g" id="pCsv">ส่งออกสรุปเป็น CSV</button>
+        <button class="btn btn-g" id="pXlsx">ส่งออกสรุปเป็น Excel</button>
+      </div>
+      <div class="vt" style="height:min(62vh,600px)">
+        <div class="vhead" id="phead" style="grid-template-columns:minmax(240px,1.6fr) 120px 1fr 1fr 1fr 90px"></div>
+        <div id="pbody"></div>
+      </div>
+      <div class="tfoot"><span id="pinfo"></span></div>
+    </div>
+
+    <!-- quality -->
+    <div class="view" id="v-qa">
+      <div id="issues"></div>
+    </div>
+
+    <!-- settings -->
+    <div class="view" id="v-sheet">
+      <div class="gsgrid">
+        <div class="panel" id="cfgPanel">
+          <div class="cfghead">
+            <div>
+              <h3>ปลายทาง Google Sheet</h3>
+              <p class="sub" id="cfgState">ค่าที่กรอกจะถูกจำไว้ในเครื่องนี้</p>
+            </div>
+            <button class="btn btn-g btn-s" id="lockBtn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="lockIcon">
+                <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" id="shackle"/>
+              </svg>
+              <span id="lockText">ล็อกค่า</span>
+            </button>
+          </div>
+
+          <div class="field">
+            <label for="gsUrl">Web App URL · ลงท้ายด้วย /exec</label>
+            <input type="text" id="gsUrl" placeholder="https://script.google.com/macros/s/…/exec">
+          </div>
+          <div class="field">
+            <label for="gsToken">รหัสลับ · ตรงกับ SECRET ในสคริปต์</label>
+            <div class="withbtn">
+              <input type="text" id="gsToken" class="masked" autocomplete="off" autocapitalize="off" spellcheck="false" name="ah-token-x">
+              <button class="peek" id="peek" title="แสดง/ซ่อน">ดู</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="gsUser">ชื่อผู้นำเข้า · ประทับไว้ในชีตทุกครั้งที่ส่ง</label>
+            <input type="text" id="gsUser" placeholder="เช่น ต้น">
+          </div>
+          <div class="field">
+            <label for="gsSheet">ชื่อชีตปลายทาง</label>
+            <input type="text" id="gsSheet" value="Data">
+          </div>
+          <div class="field">
+            <label for="gsHub">ลิงก์แอป PEAC3 Asset Hub · ปุ่มตรวจผลหลังนำเข้าเสร็จ</label>
+            <input type="text" id="gsHub" placeholder="https://peaasset-hub.vercel.app/">
+          </div>
+          <div class="field">
+            <label for="gsLink">ลิงก์ Google Sheet · ไม่ใส่ก็ได้ ใช้สำหรับปุ่มเปิดชีตหลังนำเข้าเสร็จ</label>
+            <input type="text" id="gsLink" placeholder="https://docs.google.com/spreadsheets/d/…">
+          </div>
+          <div class="field">
+            <label for="gsMode">วิธีส่งข้อมูล</label>
+            <select id="gsMode">
+              <option value="bulk">เร็ว · บีบอัดแล้วส่งครั้งเดียว (แนะนำ)</option>
+              <option value="chunk">ทีละก้อน · ช้ากว่าแต่เห็นความคืบหน้าละเอียด</option>
+            </select>
+          </div>
+          <label class="chk" style="margin-bottom:10px">
+            <input type="checkbox" id="fxOn" checked>
+            เอฟเฟกต์เคอร์เซอร์ · ตัวชี้นีออน สปอตไลต์ เส้นเล็ง และป้ายพิกัดเซลล์
+          </label>
+          <label class="chk" style="margin-bottom:16px">
+            <input type="checkbox" id="gsNoCors">
+            ส่งแบบไม่รอผลตอบกลับ · ใช้เมื่อเจอ Failed to fetch
+          </label>
+          <div style="display:flex;gap:9px;flex-wrap:wrap">
+            <button class="btn btn-g" id="gsTest">ทดสอบการเชื่อมต่อ</button>
+            <button class="btn btn-g" id="cfgLinkBtn">สร้างลิงก์ตั้งค่าให้เพื่อน</button>
+            <button class="btn btn-g" id="cfgCopy">คัดลอกค่าตั้งค่า</button>
+            <button class="btn btn-g" id="cfgPaste">วางค่าตั้งค่า</button>
+            <button class="btn btn-g" id="cfgClear">ล้างค่าที่บันทึก</button>
+          </div>
+          <div class="lastbox" id="lastBox" style="display:none">
+            <span class="lb-k">นำเข้าล่าสุด</span>
+            <span class="lb-v" id="lastTxt"></span>
+          </div>
+          <div class="log" id="cfgLog"></div>
+        </div>
+
+        <div class="panel">
+          <h3>วิธีติดตั้งครั้งแรก</h3>
+          <p class="sub">ทำครั้งเดียวต่อหนึ่งไฟล์ Google Sheet</p>
+          <ol class="howto">
+            <li>เปิดไฟล์ Google Sheet ปลายทาง → เมนู <b>Extensions → Apps Script</b></li>
+            <li>ลบโค้ดเดิมใน Code.gs ทิ้ง แล้ววางโค้ดด้านล่างนี้ลงไป</li>
+            <li>แก้ <code>SECRET</code> เป็นรหัสลับของคุณเอง แล้วบันทึก</li>
+            <li><b>Deploy → New deployment</b> → type = <b>Web app</b><br>Execute as = <b>Me</b> · Who has access = <b>Anyone</b></li>
+            <li>กด Authorize access อนุญาตสิทธิ์ · ถ้าเจอหน้าเตือน ให้กด Advanced → Go to … (unsafe)</li>
+            <li>คัดลอก Web app URL ที่ลงท้าย <code>/exec</code> มากรอกช่องด้านซ้าย พร้อมรหัสลับเดียวกัน</li>
+          </ol>
+          <p class="sub" style="margin:14px 0 0">แก้โค้ดครั้งใด ต้อง Deploy → Manage deployments → Version = <b>New version</b> ไม่งั้น URL เดิมจะยังรันโค้ดชุดเก่า</p>
+        </div>
+      </div>
+
+      <details class="code">
+        <summary>โค้ด Apps Script ที่ต้องติดตั้ง · คลิกเพื่อดู</summary>
+        <div class="codehead">
+          <span>วางทั้งหมดนี้ลงใน Code.gs แล้วแก้บรรทัด SECRET</span>
+          <button class="btn btn-g btn-s" id="copyCode">คัดลอกโค้ด</button>
+        </div>
+        <pre id="codeBox"></pre>
+      </details>
+    </div>
+  </div>
+
+  <footer>
+    ประมวลผลในเครื่องทั้งหมด ไม่มีการส่งข้อมูลออกนอกเบราว์เซอร์ · ตารางอ้างอิงชื่อ ศ.ต้นทุน สถานะ และหมวดสินทรัพย์ ฝังอยู่ในไฟล์นี้ แก้ได้ที่ตัวแปร <code>MASTERS</code>
+  </footer>
+</div>
+
+<div class="exportbar" id="exportbar">
+  <div class="in">
+    <span class="sum" id="ebSum"></span>
+    <div class="grow"></div>
+    <button class="btn btn-a" id="dlXlsx">ดาวน์โหลด Excel</button>
+    <button class="btn btn-g" id="dlCsv">ดาวน์โหลด CSV</button>
+    <button class="btn-cloud" id="gsRun">
+      <span class="orb">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>
+        </svg>
+      </span>
+      <span>ส่งขึ้น Google Sheet</span>
+    </button>
+  </div>
+</div>
+
+<div class="modal" id="gsModal" aria-hidden="true">
+  <div class="mcard">
+    <div class="aurora"></div>
+    <button class="iconbtn mclose" id="mClose">✕</button>
+
+    <div class="ringwrap">
+      <svg class="ring" viewBox="0 0 130 130">
+        <circle class="rtrack" cx="65" cy="65" r="56"/>
+        <circle class="rfill" id="rFill" cx="65" cy="65" r="56"/>
+        <path class="rcheck" id="rCheck" d="M45 66 l13 13 l27 -29"/>
+      </svg>
+      <div class="rtext">
+        <b id="mPct">0</b><span>%</span>
+        <em id="mRows">0 / 0 แถว</em>
+      </div>
+    </div>
+
+    <h3 id="mStage">กำลังเตรียมข้อมูล</h3>
+    <p id="mSub">—</p>
+
+    <div class="segs" id="mSegs"></div>
+
+    <div class="mmeta" id="mMeta">
+      <span>ก้อน <b id="mChunk">0</b>/<span id="mChunks">0</span></span>
+      <span>ใช้เวลา <b id="mElapsed">0.0</b> วิ</span>
+      <span>เหลืออีกราว <b id="mEta">—</b></span>
+    </div>
+
+    <div class="steplist" id="gsSteps"></div>
+
+    <details class="mlog" id="mLogBox" open>
+      <summary><span class="live" id="mLive"></span>บันทึกการทำงาน</summary>
+      <div class="gslog" id="gsLog"></div>
+    </details>
+
+    <div class="mfoot">
+      <button class="btn btn-g" id="mCancel">ยกเลิก</button>
+      <a class="btn btn-g" id="mOpen" target="_blank" rel="noopener" style="display:none">เปิด Google Sheet</a>
+      <a class="btn-portal" id="mHub" target="_blank" rel="noopener" style="display:none">
+        <span class="dot"></span>
+        <span class="lbl">ตรวจผลใน PEAC3 Asset Hub</span>
+        <span class="arw">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17 17 7M9 7h8v8"/>
+          </svg>
+        </span>
+      </a>
+      <button class="btn btn-p" id="mDone" style="display:none">เสร็จสิ้น</button>
+    </div>
+  </div>
+</div>
+
+<div class="dragveil" id="veil">
+  <div class="box">
+    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto;display:block">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5-5 5 5"/><path d="M12 5v13"/>
+    </svg>
+    <h2>วางไฟล์ได้เลย</h2>
+    <p>รับได้ทีละหลายไฟล์ ระบบแยกประเภทให้เอง</p>
+  </div>
+</div>
+
+<div class="editbar" id="editbar">
+  <div class="in">
+    <span class="ebadge" id="edCount">0</span>
+    <span class="etxt">ช่องที่แก้ไขค้างไว้ · คอลัมน์ที่มี 🔒 ระบบเติมให้เองตอนบันทึก · Enter ลงแถวถัดไป · Tab ไปช่องขวา · Esc ยกเลิกช่องนั้น</span>
+    <div class="grow"></div>
+    <button class="btn btn-g" id="edCancel">ยกเลิกการแก้ไข</button>
+    <button class="btn btn-p" id="edSave">บันทึกการแก้ไข</button>
+    <button class="btn btn-g" id="edExit">ออกจากโหมดแก้ไข</button>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <header>
+    <div style="flex:1">
+      <h3 id="dTitle">รายละเอียด</h3>
+      <p id="dSub"></p>
+    </div>
+    <button class="iconbtn" id="dClose">✕</button>
+  </header>
+  <div class="body"><dl id="dBody"></dl></div>
+</aside>
+
+<div class="cursorglow" id="cursorglow"></div>
+<div class="cellchip" id="cellchip"></div>
+<div class="toasts" id="toasts"></div>
+<input type="file" id="filePicker" style="display:none" multiple accept=".xls,.xlsx,.txt,.csv">
+
+
+<!-- โค้ด Apps Script ถูกฝังตอน build จาก apps-script/Code.gs -->
+<script type="text/plain" id="gsCode"></script>
+
+<script src="src/01-config.js"></script>
+<script src="src/02-masters.js"></script>
+<script src="src/03-schema.js"></script>
+<script src="src/04-utils.js"></script>
+<script src="src/05-parse.js"></script>
+<script src="src/06-ports.js"></script>
+<script src="src/07-merge.js"></script>
+<script src="src/08-dashboard.js"></script>
+<script src="src/09-filters.js"></script>
+<script src="src/10-table.js"></script>
+<script src="src/11-pivot.js"></script>
+<script src="src/12-editing.js"></script>
+<script src="src/13-vtable.js"></script>
+<script src="src/14-quality.js"></script>
+<script src="src/15-export.js"></script>
+<script src="src/16-sheets.js"></script>
+<script src="src/17-settings.js"></script>
+<script src="src/18-datepicker.js"></script>
+<script src="src/19-cursor-fx.js"></script>
+<script src="src/20-wiring.js"></script>
+</body>
+</html>
