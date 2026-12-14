@@ -1,0 +1,6 @@
+{
+  "buildCommand": "npm run build",
+  "installCommand": "echo skip-install",
+  "outputDirectory": "dist",
+  "rewrites": [{ "source": "/", "destination": "/asset-merge.html" }]
+}
