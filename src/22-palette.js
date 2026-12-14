@@ -34,6 +34,10 @@ const CMDS = [
     const c = $('#fxOn'); c.checked = !c.checked; c.dispatchEvent(new Event('change'));
     toast(c.checked ? 'เปิดเอฟเฟกต์แล้ว' : 'ปิดเอฟเฟกต์แล้ว', 'ok');
   }],
+  ['ระบบ','∿','เล่นฉากเปิดระบบอีกครั้ง','คลื่นสามเฟสซิงก์เป็นสายเดียว','boot intro replay animation', () => typeof hudBoot === 'function' && motionOk(), () => {
+    try { sessionStorage.removeItem('ah_boot'); } catch(e){}
+    hudBoot();
+  }],
   ['ระบบ','⌨','คีย์ลัดทั้งหมด','','keyboard shortcuts help', null, () => openKeys(), '?'],
   ['ระบบ','↺','ล้างข้อมูล','เริ่มใหม่ ค่าตั้งค่ายังอยู่','reset clear new', null, press('#reset')],
 ].map(([g,ico,t,s,kw,ok,run,key]) => ({g,ico,t,s,kw,ok,run,key}));

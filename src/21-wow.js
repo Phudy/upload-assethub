@@ -39,6 +39,7 @@ function kpiTween(prev){
 function wowMerged(){
   const dash = $('#v-dash');
   requestAnimationFrame(moveInk);
+  if (typeof hudMerged === 'function') hudMerged();
   if (!motionOk()) return;
   dash.classList.add('intro');
   setTimeout(() => dash.classList.remove('intro'), 2000);
@@ -77,5 +78,6 @@ function wowSynced(rows, secs, blind){
   void card.offsetWidth;                            // รีสตาร์ตแอนิเมชันถ้าส่งซ้ำ
   $('#mHolo').innerHTML = `${blind ? 'SENT' : 'SYNCED'} · <b>${fmtInt(rows)}</b> ROWS · <b>${secs.toFixed(1)}s</b>`;
   $('#mHolo').classList.add('on');
+  if (typeof decodeText === 'function') decodeText($('#mHolo'), 900);
   if (motionOk()) card.classList.add('synced');
 }

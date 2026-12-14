@@ -23,6 +23,10 @@
   --c1:#8B5CF6; --c2:#34D399; --c3:#F59E0B; --c4:#38BDF8; --c5:#FB7185;
   --c6:#A78BFA; --c7:#22D3EE; --c8:#FBBF24; --c9:#F472B6; --c10:#4ADE80;
 
+  /* ห้องควบคุมโครงข่าย · สามเฟสของไฟล์ HUB1 HUB2 HR และเส้นกริดพื้นหลัง */
+  --phase1:var(--brand); --phase2:var(--cyan); --phase3:var(--pink);
+  --gridnet:rgba(196,165,255,.10); --gridnode:rgba(196,165,255,.28);
+  --boot-bg:#07061A;
   --shadow:0 18px 40px -22px rgba(0,0,0,.85);
   --shadow-lg:0 40px 90px -40px rgba(0,0,0,.9);
   --mono:'IBM Plex Mono',ui-monospace,monospace;
@@ -49,6 +53,8 @@
   --c1:#7C3AED; --c2:#059669; --c3:#D97706; --c4:#0284C7; --c5:#E11D48;
   --c6:#8B5CF6; --c7:#0891B2; --c8:#CA8A04; --c9:#DB2777; --c10:#16A34A;
 
+  --gridnet:rgba(91,33,182,.09); --gridnode:rgba(91,33,182,.22);
+  --boot-bg:#F4F2FC;
   --shadow:0 14px 34px -22px rgba(40,20,90,.35);
   --shadow-lg:0 40px 80px -40px rgba(40,20,90,.45);
 }

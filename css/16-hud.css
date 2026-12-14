@@ -1,0 +1,119 @@
+/* ---------- ห้องควบคุมโครงข่าย (Grid Control Room) ----------
+   โครงข่ายไฟฟ้าพื้นหลัง · boot · ออสซิลโลสโคปสามเฟส · Data Fusion · ขอบพลังงาน · telemetry
+   ทุกอย่างหยุดเมื่อปิดเอฟเฟกต์ (html:not(.cur-on)) และตัวตรรกะอยู่ใน src/23-hud.js */
+
+/* โครงข่ายไฟฟ้าพื้นหลัง · วาดใน canvas แทนกริดเส้นเรียบของ .bgfx */
+#gridfx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .8s var(--ease)}
+html.cur-on #gridfx.on{opacity:1}
+html.cur-on .bgfx.netted b{opacity:0}
+
+/* ---------- boot · เปิดระบบครั้งแรกของ session ---------- */
+#boot{
+  position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:var(--boot-bg);
+  cursor:pointer;transition:clip-path .7s cubic-bezier(.7,0,.2,1),opacity .7s;
+  clip-path:circle(150% at 50% 50%);
+}
+#boot.out{clip-path:circle(0% at 50% 50%);opacity:.6}
+#boot .bwrap{width:min(560px,86vw);display:grid;gap:18px;justify-items:center}
+#boot svg.waves{width:100%;height:120px;overflow:visible}
+#boot svg.waves path{fill:none;stroke-width:2;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900;animation:bdraw 1s var(--ease) forwards}
+#boot svg.waves path:nth-child(1){stroke:var(--phase1);filter:drop-shadow(0 0 6px var(--phase1))}
+#boot svg.waves path:nth-child(2){stroke:var(--phase2);filter:drop-shadow(0 0 6px var(--phase2));animation-delay:.12s}
+#boot svg.waves path:nth-child(3){stroke:var(--phase3);filter:drop-shadow(0 0 6px var(--phase3));animation-delay:.24s}
+#boot svg.waves path.sum{stroke:var(--text);stroke-width:2.5;opacity:0;animation:bdraw .7s .9s var(--ease) forwards,bsum .7s .9s forwards}
+#boot.sync svg.waves path:not(.sum){transition:opacity .5s;opacity:.18}
+#boot h2{margin:0;font-size:30px;font-weight:600;letter-spacing:.01em;font-family:var(--mono)}
+#boot h2 b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#boot .blog{font-family:var(--mono);font-size:12px;color:var(--muted);min-height:58px;width:100%;line-height:1.65}
+#boot .blog div{opacity:0;transform:translateY(4px);animation:blog .3s var(--ease) forwards}
+#boot .blog i{font-style:normal;color:var(--ok)}
+#boot .bbar{width:100%;height:2px;border-radius:2px;background:var(--line);overflow:hidden}
+#boot .bbar i{display:block;height:100%;width:0;background:var(--grad);box-shadow:0 0 12px var(--glow-cyan);animation:bfill 1.5s .1s var(--ease) forwards}
+#boot .bskip{font-size:11.5px;color:var(--faint)}
+@keyframes bdraw{to{stroke-dashoffset:0}}
+@keyframes bsum{to{opacity:1}}
+@keyframes blog{to{opacity:1;transform:none}}
+@keyframes bfill{to{width:100%}}
+
+/* ---------- ออสซิลโลสโคปสามเฟสในกล่องรวมข้อมูล ---------- */
+.scope{position:relative;margin:2px 0 14px;border-radius:10px;border:1px solid var(--line);
+  background:color-mix(in srgb,var(--bg) 55%,transparent);overflow:hidden}
+.scope canvas{display:block;width:100%;height:64px}
+.scope .slbl{position:absolute;right:7px;top:5px;z-index:1;padding:1px 7px;border-radius:6px;background:var(--glass-strong);
+  font-family:var(--mono);font-size:10.5px;color:var(--muted);transition:color .4s}
+.mergecore.ready .scope{border-color:color-mix(in srgb,var(--ok) 45%,transparent);box-shadow:0 0 22px -8px var(--glow-ok) inset}
+.mergecore.ready .scope .slbl{color:var(--ok)}
+
+/* ---------- Data Fusion ตอนกดรวมข้อมูล ---------- */
+#fusion{position:fixed;inset:0;width:100%;height:100%;z-index:150;pointer-events:none}
+.mergecore.fuse{animation:fuse .9s var(--ease)}
+@keyframes fuse{
+  0%{box-shadow:0 0 0 0 var(--glow-cyan)}
+  35%{box-shadow:0 0 0 6px var(--glow-cyan),0 0 80px 10px var(--glow-brand);filter:brightness(1.35)}
+  100%{box-shadow:0 0 0 22px transparent}
+}
+
+/* แดชบอร์ดเปิดตัวแบบพับขึ้นจากพื้น 3D · แทน .intro ของ 04 เมื่อเอฟเฟกต์เปิด */
+html.cur-on .intro .kpis,html.cur-on .intro .cards{perspective:1200px}
+html.cur-on .intro .kpi{animation:rise3d .8s var(--ease) both}
+html.cur-on .intro .card{animation:rise3d .9s var(--ease) both}
+html.cur-on .intro .kpi:nth-child(2){animation-delay:.05s} html.cur-on .intro .kpi:nth-child(3){animation-delay:.1s}
+html.cur-on .intro .kpi:nth-child(4){animation-delay:.15s} html.cur-on .intro .kpi:nth-child(5){animation-delay:.2s}
+html.cur-on .intro .kpi:nth-child(6){animation-delay:.25s}
+html.cur-on .intro .card:nth-child(1){animation-delay:.25s} html.cur-on .intro .card:nth-child(2){animation-delay:.33s}
+html.cur-on .intro .card:nth-child(3){animation-delay:.41s} html.cur-on .intro .card:nth-child(4){animation-delay:.49s}
+@keyframes rise3d{
+  0%{opacity:0;transform:rotateX(-62deg) translateY(40px) scale(.94);filter:blur(6px) brightness(1.8)}
+  60%{filter:blur(0) brightness(1.25)}
+  100%{opacity:1;transform:none;filter:none}
+}
+
+/* ---------- ขอบพลังงานไหลรอบการ์ดตอนชี้ ---------- */
+.card{isolation:isolate}
+.card::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;
+  background:conic-gradient(from var(--spin,0deg),transparent 0 70%,var(--phase2) 80%,var(--phase1) 88%,transparent 96%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;transition:opacity .35s
+}
+html.cur-on .card:hover::after{opacity:1;animation:spin 2.4s linear infinite}
+@keyframes spin{to{--spin:360deg}}
+
+/* ---------- แท็บ · เส้นสแกนกวาดตอนสลับมุมมอง ---------- */
+.view{position:relative}
+html.cur-on .view.on::before{
+  content:'';position:absolute;left:0;right:0;top:0;height:2px;z-index:3;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--phase2),var(--phase1),transparent);
+  box-shadow:0 0 18px 2px var(--glow-cyan);animation:vscan .7s var(--ease) forwards
+}
+@keyframes vscan{0%{top:0;opacity:1}100%{top:min(520px,100%);opacity:0}}
+
+/* ---------- ปุ่ม · ดึงเข้าหาเคอร์เซอร์เล็กน้อย + คลื่นตอนกด ---------- */
+.mag{transform:translate(var(--mx,0),var(--my,0));transition:transform .25s var(--ease)}
+.ripple{
+  position:absolute;border-radius:50%;pointer-events:none;width:12px;height:12px;margin:-6px 0 0 -6px;
+  background:radial-gradient(circle,var(--sheen),transparent 70%);animation:rip .6s var(--ease) forwards
+}
+@keyframes rip{to{transform:scale(28);opacity:0}}
+
+/* ---------- ชื่อแอป · สัญญาณกระตุกสามเฟสตอนชี้ ---------- */
+html.cur-on .brand:hover h1 b{animation:glitch .5s steps(2) 2}
+@keyframes glitch{
+  0%{text-shadow:-2px 0 var(--phase1),2px 0 var(--phase2)}
+  50%{text-shadow:2px 0 var(--phase3),-2px 0 var(--phase2);transform:translateX(1px)}
+  100%{text-shadow:none;transform:none}
+}
+
+/* ---------- telemetry · ค่าจริงของ session ในท้ายหน้า ---------- */
+.telemetry{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:12px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.telemetry span{display:inline-flex;align-items:center;gap:7px}
+.telemetry b{font-weight:500;color:var(--text)}
+.telemetry .led{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.telemetry .led.on{background:var(--ok);box-shadow:0 0 8px var(--glow-ok);animation:led 2s ease-in-out infinite}
+html:not(.cur-on) .telemetry .led.on{animation:none}
+@keyframes led{50%{opacity:.45}}
+
+@media (prefers-reduced-motion:reduce){
+  #boot{display:none}
+  .mag{transform:none}
+}
