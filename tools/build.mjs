@@ -32,13 +32,13 @@ let out = html;
 const put = (hay, needle, payload) => hay.replace(needle, () => payload);
 
 // แทน <link rel="stylesheet"> ทุกบรรทัดด้วย <style> ก้อนเดียว
-const linkRe = /^[ \t]*<link rel="stylesheet" href="css\/[^"]+">[ \t]*\n/gm;
+const linkRe = /^[ \t]*<link rel="stylesheet" href="css\/[^"]+">[ \t]*\r?\n/gm;
 if (!linkRe.test(out)) throw new Error('ไม่พบ <link> ของ css ใน index.html');
 out = out.replace(linkRe, '');
 out = put(out, '</head>', `<style>\n${css}\n</style>\n</head>`);
 
 // แทน <script src> ทุกบรรทัดด้วย <script> ก้อนเดียว
-const srcRe = /^[ \t]*<script src="src\/[^"]+"><\/script>[ \t]*\n/gm;
+const srcRe = /^[ \t]*<script src="src\/[^"]+"><\/script>[ \t]*\r?\n/gm;
 if (!srcRe.test(out)) throw new Error('ไม่พบ <script src> ของ src ใน index.html');
 let first = true;
 out = out.replace(srcRe, () => (first ? ((first = false), '__BUNDLE__\n') : ''));

@@ -1,0 +1,35 @@
+/* ---------- ฉากหลังออโรรา ----------
+   วาดด้วย CSS ล้วน ไม่มี JS · เคลื่อนไหวเฉพาะตอนเปิดสวิตช์เอฟเฟกต์ (html.cur-on)
+   ไม่ใช้ backdrop-filter บนการ์ดทุกใบเพื่อไม่ให้หน้าหนักตอนเลื่อนตาราง */
+.bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bgfx i{position:absolute;border-radius:50%;filter:blur(80px);will-change:transform}
+.bgfx i:nth-child(1){width:52vw;height:52vw;left:-12vw;top:-18vw;background:var(--aurora-a);animation:drift1 26s ease-in-out infinite alternate}
+.bgfx i:nth-child(2){width:44vw;height:44vw;right:-14vw;top:8vh;background:var(--aurora-b);animation:drift2 32s ease-in-out infinite alternate}
+.bgfx i:nth-child(3){width:38vw;height:38vw;left:28vw;bottom:-22vw;background:var(--aurora-c);animation:drift3 38s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(14vw,10vh) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-12vw,18vh) scale(.9)}}
+@keyframes drift3{to{transform:translate(-10vw,-14vh) scale(1.2)}}
+html:not(.cur-on) .bgfx i{animation:none}
+/* กริดเส้นบาง ๆ จางหายที่ขอบล่าง */
+.bgfx b{
+  position:absolute;inset:0;
+  background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%);
+          mask:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%)
+}
+.topbar,.exportbar,.editbar,.modal,.drawer,.scrim,.toasts,.dragveil,.cmdk{isolation:isolate}
+
+/* ---------- สลับธีมแบบวงกลมกระจาย (View Transitions API) ---------- */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){clip-path:circle(0 at var(--tx,50%) var(--ty,0));animation:reveal .7s var(--ease) forwards}
+@keyframes reveal{to{clip-path:circle(var(--tr,150vmax) at var(--tx,50%) var(--ty,0))}}
+
+/* ---------- คลื่นพลังงานตอนรวมข้อมูลเสร็จ ---------- */
+.burst{
+  position:fixed;z-index:140;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;pointer-events:none;
+  border:2px solid var(--cyan);box-shadow:0 0 30px var(--glow-cyan),inset 0 0 20px var(--glow-brand);
+  animation:burst .9s var(--ease) forwards
+}
+.burst.b2{border-color:var(--brand);animation-delay:.12s;opacity:0}
+@keyframes burst{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(28)}}

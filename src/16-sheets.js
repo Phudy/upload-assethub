@@ -296,8 +296,9 @@ async function pushToSheet(){
   $('#gsLog').innerHTML = '';
   $('#mLogBox').open = true;
   $('#mLogBox').classList.add('busy');
-  $('#rFill').className = 'rfill';
+  $('#rFill').setAttribute('class', 'rfill');  // SVG: className อ่านอย่างเดียว
   $('#rCheck').classList.remove('on');
+  if (typeof wowSyncReset === 'function') wowSyncReset();
   document.querySelector('.ringwrap').classList.remove('hide');
   $('#mChunks').textContent = nChunks || 1;
   $('#mChunk').textContent = '0';
@@ -321,7 +322,7 @@ async function pushToSheet(){
   let fin = null;
   const finishOk = () => {
     setProg(1, blind ? 'ส่งครบแล้ว' : 'นำเข้าสำเร็จ');
-    $('#rFill').className = 'rfill done';
+    $('#rFill').setAttribute('class', 'rfill done');  // SVG: className อ่านอย่างเดียว
     setTimeout(() => {
       document.querySelector('.ringwrap').classList.add('hide');
       $('#rCheck').classList.add('on');
@@ -336,6 +337,7 @@ async function pushToSheet(){
     const hub = $('#gsHub').value.trim() || HUB_URL;
     if (/^https?:\/\//.test(hub)){ $('#mHub').href = hub; $('#mHub').style.display = ''; }
     toast('นำเข้า Google Sheet เสร็จแล้ว', 'ok');
+    if (typeof wowSynced === 'function') wowSynced(rows.length, (performance.now()-gsT0)/1000, blind);
   };
   try{
     if (blind) gsLog('โหมดส่งแบบไม่รอผลตอบกลับ · ยืนยันผลอัตโนมัติไม่ได้ ต้องเปิดชีตตรวจเอง');
@@ -375,7 +377,7 @@ async function pushToSheet(){
   }catch(e){
     const i = gsSteps.findIndex(x => x.s === 'run');
     if (i >= 0) stepState(i,'fail');
-    $('#rFill').className = 'rfill fail';
+    $('#rFill').setAttribute('class', 'rfill fail');  // SVG: className อ่านอย่างเดียว
     $('#mStage').textContent = gsAbort ? 'ยกเลิกแล้ว' : 'นำเข้าไม่สำเร็จ';
     const n = $('#gsToken').value.trim().length;
     $('#mSub').textContent = /รหัสลับ/.test(e.message)

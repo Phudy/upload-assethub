@@ -24,9 +24,11 @@ const yearOf = d => { const m = /(\d{4})\s*$/.exec(String(d||'')); return m ? m[
 function toast(msg, cls){
   const el = document.createElement('div');
   el.className = 'toast' + (cls ? ' ' + cls : '');
-  el.textContent = msg;
+  const ico = cls === 'ok' ? '✓' : cls === 'err' ? '!' : 'i';
+  el.innerHTML = `<span class="ti">${ico}</span><span></span><i class="tt"></i>`;
+  el.children[1].textContent = msg;
   $('#toasts').appendChild(el);
-  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; }, 3600);
+  setTimeout(() => el.classList.add('out'), 3600);
   setTimeout(() => el.remove(), 4000);
 }
 function log(msg, err){ const el = $('#log'); el.className = 'log' + (err ? ' err' : ''); el.textContent = msg || ''; }

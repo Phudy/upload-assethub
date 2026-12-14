@@ -1,20 +1,30 @@
 /* ---------- dashboard ---------- */
-const PIE = ['#8B5CF6','#34D399','#F59E0B','#38BDF8','#FB7185','#A78BFA','#22D3EE','#FBBF24','#F472B6','#4ADE80'];
+/* ชุดสีกราฟอ่านจากตัวแปร --c1..--c10 ใน css/01-tokens.css · เปลี่ยนตามธีมมืด/สว่างเอง */
+const pieColors = () => {
+  const cs = getComputedStyle(document.documentElement);
+  return Array.from({length:10}, (_,i) => cs.getPropertyValue('--c'+(i+1)).trim() || 'currentColor');
+};
 
 function renderDash(){
   const rows = view;
+  const PIE = pieColors();
   let sa=0, sd=0, sb=0, owned=0;
   for (const r of rows){ sa+=r[9]; sd+=r[10]; sb+=r[11]; if (r[13]) owned++; }
   const depRate = sa ? Math.abs(sd)/sa*100 : 0;
 
+  const prev = typeof kpiSnapshot === 'function' ? kpiSnapshot() : null;
   $('#kpis').innerHTML = [
-    ['','รายการสินทรัพย์', fmtInt(rows.length), rows.length !== merged.length ? `กรองจากทั้งหมด ${fmtInt(merged.length)}` : 'ทุกรายการ'],
-    ['info','มูลค่าการได้มา', fmtShort(sa), fmtMoney(sa)+' บาท'],
-    ['amber','ค่าเสื่อมสะสม', fmtShort(sd), 'คิดเป็น '+depRate.toFixed(1)+'% ของมูลค่าการได้มา'],
-    ['ok','มูลค่าตามบัญชี', fmtShort(sb), fmtMoney(sb)+' บาท'],
-    ['','ระบุผู้ครอบครอง', fmtInt(owned), rows.length ? (owned/rows.length*100).toFixed(1)+'% ของรายการ' : '—'],
-    ['','ศูนย์ต้นทุนที่เกี่ยวข้อง', fmtInt(agg(rows,1).size), 'หน่วยงานที่มีสินทรัพย์'],
-  ].map(([c,k,v,d]) => `<div class="kpi ${c}"><div class="k">${k}</div><div class="v ${String(v).length>10?'sm':''}">${v}</div><div class="d">${esc(d)}</div></div>`).join('');
+    ['','รายการสินทรัพย์', rows.length, 'int', rows.length !== merged.length ? `กรองจากทั้งหมด ${fmtInt(merged.length)}` : 'ทุกรายการ'],
+    ['info','มูลค่าการได้มา', sa, 'short', fmtMoney(sa)+' บาท'],
+    ['amber','ค่าเสื่อมสะสม', sd, 'short', 'คิดเป็น '+depRate.toFixed(1)+'% ของมูลค่าการได้มา'],
+    ['ok','มูลค่าตามบัญชี', sb, 'short', fmtMoney(sb)+' บาท'],
+    ['','ระบุผู้ครอบครอง', owned, 'int', rows.length ? (owned/rows.length*100).toFixed(1)+'% ของรายการ' : '—'],
+    ['','ศูนย์ต้นทุนที่เกี่ยวข้อง', agg(rows,1).size, 'int', 'หน่วยงานที่มีสินทรัพย์'],
+  ].map(([c,k,n,f,d]) => {
+    const v = f === 'int' ? fmtInt(n) : fmtShort(n);
+    // data-n / data-f ให้ 21-wow.js นับตัวเลขไหลจากค่าเดิมไปค่าใหม่
+    return `<div class="kpi ${c}"><div class="k">${k}</div><div class="v ${v.length>10?'sm':''}" data-n="${n}" data-f="${f}">${v}</div><div class="d">${esc(d)}</div></div>`;
+  }).join('');
 
   // donut ตามสถานะ
   const st = [...agg(rows,19).entries()].sort((a,b)=>b[1][0]-a[1][0]).slice(0,8);
@@ -32,6 +42,8 @@ function renderDash(){
     <text x="70" y="83" text-anchor="middle" font-size="10" fill="var(--muted)">รายการ</text></svg>`;
   $('#donutLegend').innerHTML = st.map(([k,v],i) =>
     `<div class="lg"><i style="background:${PIE[i%PIE.length]}"></i><span>${esc(k)}</span><b>${fmtInt(v[0])}</b></div>`).join('');
+
+  if (typeof kpiTween === 'function') kpiTween(prev);
 
   bars('#topClass', agg(rows,21), 3, v => fmtShort(v));
   bars('#topCc', agg(rows,2), 3, v => fmtShort(v));

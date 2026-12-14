@@ -2,7 +2,7 @@
 const FULLW = W.reduce((a,b) => a+b, 0);
 function mountVT(host, rows){
   host.innerHTML =
-    `<div class="vt" style="height:min(46vh,400px)"><div class="vhead"></div><div class="vbody"></div></div>
+    `<div class="vt short"><div class="vhead"></div><div class="vbody"></div></div>
      <div class="tfoot"><span></span><span></span></div>`;
   const box = host.querySelector('.vt');
   const head = host.querySelector('.vhead');
@@ -10,7 +10,7 @@ function mountVT(host, rows){
   const t = W.map(w => w+'px').join(' ');
   head.style.gridTemplateColumns = t;
   head.style.minWidth = FULLW+'px';
-  head.innerHTML = COLS.map((c,i) => `<div class="h ${NUM.has(i)?'num':''} ${editMode&&DERIVED.has(i)?'locked':''}" style="cursor:default" title="${esc(c.trim())}">${esc(c.trim())}</div>`).join('');
+  head.innerHTML = COLS.map((c,i) => `<div class="h ${NUM.has(i)?'num':''} ${editMode&&DERIVED.has(i)?'locked':''} static" title="${esc(c.trim())}">${esc(c.trim())}</div>`).join('');
   box._rows = rows;
   body.style.height = (rows.length*ROW_H)+'px';
   body.style.minWidth = FULLW+'px';

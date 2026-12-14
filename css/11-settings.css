@@ -1,6 +1,7 @@
 /* ---------- settings ---------- */
 .gsgrid{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:14px;align-items:start}
-.chk{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.chk{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--muted);cursor:pointer;margin-bottom:10px}
+.chk.last{margin-bottom:16px}
 .cfghead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px}
 .cfghead h3{margin:0 0 2px}
 .withbtn{display:flex;gap:7px}
@@ -22,8 +23,8 @@
 .stepitem{display:flex;align-items:center;gap:11px;background:var(--surface);padding:10px 14px;font-size:13px;color:var(--muted)}
 .stepitem .dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line2);flex:none;display:grid;place-items:center;font-size:10px}
 .stepitem.run{color:var(--text)} .stepitem.run .dot{border-color:var(--brand);border-right-color:transparent;animation:spin .8s linear infinite}
-.stepitem.ok{color:var(--text)} .stepitem.ok .dot{background:var(--ok);border-color:var(--ok);color:#06281C}
-.stepitem.fail{color:var(--warn)} .stepitem.fail .dot{background:var(--warn);border-color:var(--warn);color:#fff}
+.stepitem.ok{color:var(--text)} .stepitem.ok .dot{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
+.stepitem.fail{color:var(--warn)} .stepitem.fail .dot{background:var(--warn);border-color:var(--warn);color:var(--on-brand)}
 .stepitem .t{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--faint)}
 @keyframes spin{to{transform:rotate(360deg)}}
 
@@ -33,7 +34,7 @@
 .gslog div.err{color:var(--warn)}
 .gslog div.ok{color:var(--ok)}
 
-details.code{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+details.code{margin-top:16px;background:var(--glass);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 details.code summary{padding:14px 18px;cursor:pointer;font-size:13.5px;font-weight:500;list-style:none}
 details.code summary::-webkit-details-marker{display:none}
 details.code summary::before{content:'▸ ';color:var(--brand)}

@@ -30,7 +30,9 @@ test('ทุก $(\'#id\') ในโค้ดมีอิลิเมนต์�
 
 test('ไม่มี xhr.upload.onprogress · เคยทำให้เกิด CORS preflight ที่ Apps Script ตอบไม่ได้', () => {
   const html = fs.readFileSync(DIST, 'utf8');
-  const code = html.slice(html.indexOf('<script>', html.indexOf('id="gsCode"')));
+  const raw = html.slice(html.indexOf('<script>', html.indexOf('id="gsCode"')));
+  // ตัดคอมเมนต์ก่อน เพราะซอร์สมีคอมเมนต์อธิบายกับดักนี้อยู่ (แบบเดียวกับ build.test.mjs)
+  const code = raw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '');
   assert.ok(!/upload\s*\.\s*onprogress/.test(code), 'ห้ามผูก event บน XMLHttpRequestUpload');
   assert.ok(!/upload\.addEventListener/.test(code), 'ห้ามผูก event บน XMLHttpRequestUpload');
 });
@@ -60,8 +62,9 @@ test('ลำดับคอลัมน์ของชีต Data ตรงต�
   assert.equal(cols[9], '   มูลค่าการได้มา');
   assert.equal(cols[10], '     ค่าเสื่อมสะสม');
   assert.equal(cols[11], '   มูลค่าตามบัญชี');
-  assert.deepEqual(w.eval('NUMCOLS'), [3, 4, 9, 10, 11, 12]);
-  assert.deepEqual(w.eval('MONEYCOLS'), [10, 11, 12]);
+  // array จาก jsdom อยู่คนละ realm กับ node · คัดลอกออกมาก่อนเทียบ
+  assert.deepEqual([...w.eval('NUMCOLS')], [3, 4, 9, 10, 11, 12]);
+  assert.deepEqual([...w.eval('MONEYCOLS')], [10, 11, 12]);
 });
 
 test('ตารางอ้างอิงฝังมาครบ', async () => {

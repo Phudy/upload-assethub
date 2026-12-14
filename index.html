@@ -21,8 +21,13 @@
 <link rel="stylesheet" href="css/11-settings.css">
 <link rel="stylesheet" href="css/12-modal.css">
 <link rel="stylesheet" href="css/13-bars.css">
+<link rel="stylesheet" href="css/14-wow.css">
+<link rel="stylesheet" href="css/15-palette.css">
 </head>
 <body>
+
+<!-- ฉากหลังออโรรา + กริด · ตกแต่งล้วน ไม่รับเมาส์ -->
+<div class="bgfx" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
 
 <div class="topbar">
   <div class="in">
@@ -30,10 +35,10 @@
       <svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
         <rect x="1" y="1" width="30" height="30" rx="8" stroke="var(--brand)" stroke-width="1.5"/>
         <path d="M9 10h5M9 16h5M9 22h5M14 10c5 0 4 6 9 6M14 16h9M14 22c5 0 4-6 9-6" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round"/>
-        <circle cx="23" cy="16" r="2.6" fill="var(--brand)"/>
+        <circle class="mk-core" cx="23" cy="16" r="2.6" fill="var(--cyan)"/>
       </svg>
       <div>
-        <h1>ระบบสร้างข้อมูล Asset Hub</h1>
+        <h1>ระบบสร้างข้อมูล <b>Asset Hub</b></h1>
         <small>รวม HUB1 · HUB2 · HR เป็นตาราง Data ชุดเดียว</small>
       </div>
     </div>
@@ -43,7 +48,14 @@
       <div class="step" id="st3"><i>3</i>ตรวจและส่งออก</div>
     </div>
     <div class="grow"></div>
-    <button class="btn btn-g btn-s" id="resetTxt" style="margin-right:2px">ล้างข้อมูล</button>
+    <button class="kbdbtn" id="cmdBtn" type="button" title="ค้นหาคำสั่ง">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="lbl">ค้นหาคำสั่ง</span><kbd>Ctrl K</kbd>
+    </button>
+    <button class="iconbtn" id="keysBtn" title="คีย์ลัดทั้งหมด (?)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
+    </button>
+    <button class="btn btn-g btn-s" id="resetTxt">ล้างข้อมูล</button>
     <button class="iconbtn" id="reset" title="ล้างข้อมูล · ไม่กระทบค่าตั้งค่า">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>
     </button>
@@ -92,10 +104,13 @@
         <path class="wire" id="w1" d="M0,32 C40,32 40,100 80,100"/>
         <path class="wire" id="w2" d="M0,100 L80,100"/>
         <path class="wire" id="w3" d="M0,168 C40,168 40,100 80,100"/>
+        <path class="beam" id="w1b" d="M0,32 C40,32 40,100 80,100"/>
+        <path class="beam" id="w2b" d="M0,100 L80,100"/>
+        <path class="beam" id="w3b" d="M0,168 C40,168 40,100 80,100"/>
       </svg>
     </div>
 
-    <div class="panel">
+    <div class="panel mergecore" id="mergeCore">
       <h3>รวมข้อมูล</h3>
       <p class="sub">ต่อ HUB2 และ HR เข้ากับ HUB1 ด้วย ASS.NO. และ Pers.No.</p>
       <div class="field ddfield">
@@ -134,14 +149,15 @@
           </div>
         </div>
       </div>
-      <button class="btn btn-p" id="run" style="width:100%;justify-content:center" disabled>รวมข้อมูล</button>
+      <button class="btn btn-p btn-wide" id="run" disabled>รวมข้อมูล</button>
       <div class="pbar"><i id="pb"></i></div>
       <div class="log" id="log"></div>
     </div>
   </div>
 
   <div class="ws" id="ws">
-    <div class="tabs">
+    <div class="tabs" id="tabs">
+      <i class="tabink" id="tabInk"></i>
       <button class="tab on" data-view="dash">แดชบอร์ด</button>
       <button class="tab" data-view="table">ตารางข้อมูล<span id="tabCount"></span></button>
       <button class="tab" data-view="pivot">สรุปตามกลุ่ม</button>
@@ -179,7 +195,11 @@
     <!-- table -->
     <div class="view" id="v-table">
       <div class="bar">
-        <input type="text" id="q" placeholder="ค้นหา เลขสินทรัพย์ · คำอธิบาย · ชื่อพนักงาน · ศูนย์ต้นทุน  (กด / เพื่อโฟกัส)">
+        <label class="search">
+          <input type="text" id="q" placeholder="ค้นหา เลขสินทรัพย์ · คำอธิบาย · ชื่อพนักงาน · ศูนย์ต้นทุน">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <kbd>/</kbd>
+        </label>
         <select id="fStatus"><option value="">ทุกสถานะ</option></select>
         <select id="fClass"><option value="">ทุกคลาส</option></select>
         <select id="fCc"><option value="">ทุกศูนย์ต้นทุน</option></select>
@@ -221,7 +241,7 @@
         <button class="btn btn-g" id="pCsv">ส่งออกสรุปเป็น CSV</button>
         <button class="btn btn-g" id="pXlsx">ส่งออกสรุปเป็น Excel</button>
       </div>
-      <div class="vt" style="height:min(62vh,600px)">
+      <div class="vt">
         <div class="vhead" id="phead" style="grid-template-columns:minmax(240px,1.6fr) 120px 1fr 1fr 1fr 90px"></div>
         <div id="pbody"></div>
       </div>
@@ -284,15 +304,15 @@
               <option value="chunk">ทีละก้อน · ช้ากว่าแต่เห็นความคืบหน้าละเอียด</option>
             </select>
           </div>
-          <label class="chk" style="margin-bottom:10px">
+          <label class="chk">
             <input type="checkbox" id="fxOn" checked>
             เอฟเฟกต์เคอร์เซอร์ · ตัวชี้นีออน สปอตไลต์ เส้นเล็ง และป้ายพิกัดเซลล์
           </label>
-          <label class="chk" style="margin-bottom:16px">
+          <label class="chk last">
             <input type="checkbox" id="gsNoCors">
             ส่งแบบไม่รอผลตอบกลับ · ใช้เมื่อเจอ Failed to fetch
           </label>
-          <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <div class="row-gap">
             <button class="btn btn-g" id="gsTest">ทดสอบการเชื่อมต่อ</button>
             <button class="btn btn-g" id="cfgLinkBtn">สร้างลิงก์ตั้งค่าให้เพื่อน</button>
             <button class="btn btn-g" id="cfgCopy">คัดลอกค่าตั้งค่า</button>
@@ -317,7 +337,7 @@
             <li>กด Authorize access อนุญาตสิทธิ์ · ถ้าเจอหน้าเตือน ให้กด Advanced → Go to … (unsafe)</li>
             <li>คัดลอก Web app URL ที่ลงท้าย <code>/exec</code> มากรอกช่องด้านซ้าย พร้อมรหัสลับเดียวกัน</li>
           </ol>
-          <p class="sub" style="margin:14px 0 0">แก้โค้ดครั้งใด ต้อง Deploy → Manage deployments → Version = <b>New version</b> ไม่งั้น URL เดิมจะยังรันโค้ดชุดเก่า</p>
+          <p class="sub tight">แก้โค้ดครั้งใด ต้อง Deploy → Manage deployments → Version = <b>New version</b> ไม่งั้น URL เดิมจะยังรันโค้ดชุดเก่า</p>
         </div>
       </div>
 
@@ -333,7 +353,7 @@
   </div>
 
   <footer>
-    ประมวลผลในเครื่องทั้งหมด ไม่มีการส่งข้อมูลออกนอกเบราว์เซอร์ · ตารางอ้างอิงชื่อ ศ.ต้นทุน สถานะ และหมวดสินทรัพย์ ฝังอยู่ในไฟล์นี้ แก้ได้ที่ตัวแปร <code>MASTERS</code>
+    กด <kbd>Ctrl</kbd><kbd>K</kbd> เพื่อค้นหาคำสั่ง · <kbd>?</kbd> ดูคีย์ลัดทั้งหมด · ประมวลผลในเครื่องทั้งหมด ไม่มีการส่งข้อมูลออกนอกเบราว์เซอร์ · ตารางอ้างอิงชื่อ ศ.ต้นทุน สถานะ และหมวดสินทรัพย์ ฝังอยู่ในไฟล์นี้ แก้ได้ที่ตัวแปร <code>MASTERS</code>
   </footer>
 </div>
 
@@ -357,9 +377,11 @@
 <div class="modal" id="gsModal" aria-hidden="true">
   <div class="mcard">
     <div class="aurora"></div>
+    <div class="scanline"></div>
     <button class="iconbtn mclose" id="mClose">✕</button>
 
     <div class="ringwrap">
+      <span class="shock"><i></i><i></i><i></i></span>
       <svg class="ring" viewBox="0 0 130 130">
         <circle class="rtrack" cx="65" cy="65" r="56"/>
         <circle class="rfill" id="rFill" cx="65" cy="65" r="56"/>
@@ -373,6 +395,7 @@
 
     <h3 id="mStage">กำลังเตรียมข้อมูล</h3>
     <p id="mSub">—</p>
+    <div class="holo" id="mHolo"></div>
 
     <div class="segs" id="mSegs"></div>
 
@@ -408,7 +431,7 @@
 
 <div class="dragveil" id="veil">
   <div class="box">
-    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto;display:block">
+    <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5-5 5 5"/><path d="M12 5v13"/>
     </svg>
     <h2>วางไฟล์ได้เลย</h2>
@@ -430,7 +453,7 @@
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true">
   <header>
-    <div style="flex:1">
+    <div>
       <h3 id="dTitle">รายละเอียด</h3>
       <p id="dSub"></p>
     </div>
@@ -442,6 +465,32 @@
 <div class="cursorglow" id="cursorglow"></div>
 <div class="cellchip" id="cellchip"></div>
 <div class="toasts" id="toasts"></div>
+
+<!-- command palette · src/22-palette.js -->
+<div class="cmdk" id="cmdk" aria-hidden="true">
+  <div class="cmdbox" role="dialog" aria-modal="true" aria-label="ค้นหาคำสั่ง">
+    <div class="cmdin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" id="cmdQ" placeholder="พิมพ์คำสั่ง เช่น ส่ง, Excel, ธีม, คุณภาพ …" autocomplete="off" spellcheck="false" aria-controls="cmdList">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="cmdlist" id="cmdList" role="listbox"></div>
+    <div class="cmdfoot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> เลือก</span>
+      <span><kbd>Enter</kbd> ทำทันที</span>
+      <span class="grow"></span>
+      <span><kbd>Ctrl</kbd><kbd>K</kbd> เปิด/ปิด</span>
+    </div>
+  </div>
+</div>
+
+<!-- คีย์ลัดทั้งหมด · กด ? -->
+<div class="cmdk" id="keys" aria-hidden="true">
+  <div class="cmdbox keysbox" role="dialog" aria-modal="true" aria-label="คีย์ลัด">
+    <header><h3>คีย์ลัด</h3><button class="iconbtn" id="keysClose" title="ปิด">✕</button></header>
+    <dl class="keylist" id="keyList"></dl>
+  </div>
+</div>
 <input type="file" id="filePicker" style="display:none" multiple accept=".xls,.xlsx,.txt,.csv">
 
 
@@ -468,5 +517,7 @@
 <script src="src/18-datepicker.js"></script>
 <script src="src/19-cursor-fx.js"></script>
 <script src="src/20-wiring.js"></script>
+<script src="src/21-wow.js"></script>
+<script src="src/22-palette.js"></script>
 </body>
 </html>

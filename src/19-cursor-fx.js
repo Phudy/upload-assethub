@@ -7,6 +7,8 @@ const fxAllowed = () => {
   } catch(e){ return true; }
 };
 const GLOW_SEL = '.panel,.card,.kpi,.issue,.mcard,.port,.dzhero';
+const TILT_SEL = /\b(card|kpi|port)\b/;
+const TILT = 5;
 
 function fxReset(){
   if (fx.glowEl){ fx.glowEl.classList.remove('fx-on'); fx.glowEl = null; }
@@ -56,7 +58,7 @@ function fxFrame(){
   // สปอตไลต์บนการ์ด
   const g = el.closest(GLOW_SEL);
   if (g !== fx.glowEl){
-    if (fx.glowEl) fx.glowEl.classList.remove('fx-on');
+    if (fx.glowEl){ fx.glowEl.classList.remove('fx-on'); fx.glowEl.style.removeProperty('--rx'); fx.glowEl.style.removeProperty('--ry'); }
     fx.glowEl = g;
     if (g) g.classList.add('fx-on');
   }
@@ -64,6 +66,12 @@ function fxFrame(){
     const r = g.getBoundingClientRect();
     g.style.setProperty('--gx', (fx.x - r.left) + 'px');
     g.style.setProperty('--gy', (fx.y - r.top) + 'px');
+    // เอียงแบบ 3D เฉพาะการ์ดเล็ก ๆ · มุมสูงสุด TILT องศา
+    if (TILT_SEL.test(g.className)){
+      const nx = (fx.x - r.left) / r.width - .5, ny = (fx.y - r.top) / r.height - .5;
+      g.style.setProperty('--ry', (nx * TILT).toFixed(2) + 'deg');
+      g.style.setProperty('--rx', (-ny * TILT).toFixed(2) + 'deg');
+    }
   }
 
   // เส้นเล็งในตาราง
@@ -111,7 +119,8 @@ function fxMove(e){
 function spark(x, y){
   if (!fx.on) return;
   if (typeof Element === 'undefined' || !Element.prototype.animate) return;   // เบราว์เซอร์เก่าที่ไม่มี Web Animations
-  const colors = ['#A855F7','#22D3EE','#F59E0B','#34D399'];
+  const cs = getComputedStyle(document.documentElement);
+  const colors = ['--brand','--cyan','--amber','--ok'].map(v => cs.getPropertyValue(v).trim());
   for (let i=0;i<16;i++){
     const s = document.createElement('i');
     s.className = 'spark';

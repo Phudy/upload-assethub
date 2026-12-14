@@ -1,12 +1,19 @@
 /* ---------- quality ---------- */
-.issue{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:var(--r);padding:15px 18px;margin-bottom:11px}
-.issue.good{border-left-color:var(--ok)}
+.issue{
+  --tone:var(--amber);position:relative;background:var(--glass);border:1px solid var(--line);
+  border-radius:var(--r);padding:16px 18px;margin-bottom:11px;overflow:hidden;box-shadow:inset 0 1px 0 var(--glass-hi)
+}
+.issue::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tone);box-shadow:0 0 14px var(--tone)}
+.issue.good{--tone:var(--ok)}
 .ihead{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
-.ihead .ic{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber);flex:none;font-size:14px}
-.issue.good .ihead .ic{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.ihead .ic{
+  width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:14px;font-weight:600;
+  background:color-mix(in srgb,var(--tone) 16%,transparent);color:var(--tone);box-shadow:0 0 16px -6px var(--tone)
+}
+.ihead .itxt{flex:1;min-width:230px}
 .ihead h4{margin:0 0 2px;font-size:13.5px;font-weight:600}
 .ihead p{margin:0;font-size:12.5px;color:var(--muted)}
-.ihead .n{font-family:var(--mono);color:var(--text)}
+.ihead .n{font-family:var(--mono);color:var(--tone);margin-left:4px}
 .ibody{display:none;margin-top:15px;padding-top:15px;border-top:1px solid var(--line)}
-.ibody.on{display:block}
+.ibody.on{display:block;animation:viewin .3s var(--ease)}
 .ibody .tfoot{margin-top:9px}

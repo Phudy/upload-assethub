@@ -50,12 +50,12 @@ html.cur-on.busy, html.cur-on.busy *{cursor:progress}
   position:fixed;left:0;top:0;width:380px;height:380px;margin:-190px 0 0 -190px;
   border-radius:50%;pointer-events:none;z-index:45;opacity:0;transition:opacity .45s ease;
   mix-blend-mode:screen;will-change:transform;
-  background:radial-gradient(circle,
-    rgba(168,85,247,.30) 0%, rgba(139,92,246,.16) 34%, rgba(34,211,238,.07) 55%, transparent 70%)
+  background:radial-gradient(circle,var(--aurora-a) 0%,color-mix(in srgb,var(--aurora-a) 45%,transparent) 34%,color-mix(in srgb,var(--aurora-b) 30%,transparent) 55%,transparent 70%)
 }
 .cursorglow.on{opacity:1}
-[data-theme=light] .cursorglow{
-  mix-blend-mode:multiply;
-  background:radial-gradient(circle,
-    rgba(124,58,237,.12) 0%, rgba(124,58,237,.06) 40%, transparent 70%)
+[data-theme=light] .cursorglow{mix-blend-mode:multiply}
+
+/* เอียงการ์ดแบบ 3D ตามเมาส์ · --rx --ry ตั้งจาก fxFrame ใน 19-cursor-fx.js */
+html.cur-on .card.fx-on,html.cur-on .kpi.fx-on,html.cur-on .port.fx-on{
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-2px)
 }

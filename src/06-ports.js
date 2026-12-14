@@ -11,7 +11,10 @@ function setPort(kind, file, count, err){
   el.querySelector('[data-cnt]').innerHTML = count
     ? `<b>${fmtInt(count)}</b><s>${file ? kb(file.size) : ''}</s>` : '';
   $(WIRE[kind]).classList.toggle('live', !!count && !err);
+  const beam = $(WIRE[kind] + 'b');
+  if (beam) beam.classList.toggle('live', !!count && !err);
   const ready = store.hub1 && store.hub2 && store.hr;
+  $('#mergeCore').classList.toggle('ready', !!ready);
   $('#run').disabled = !ready;
   $('#st1').classList.toggle('done', !!ready);
   $('#st2').classList.toggle('on', !!ready);

@@ -49,6 +49,7 @@ $('#run').addEventListener('click', async () => {
     setPb(1);
     log('');
     toast(`รวมข้อมูลเสร็จ ${fmtInt(merged.length)} แถว ใน ${((performance.now()-t0)/1000).toFixed(1)} วินาที`, 'ok');
+    if (typeof wowMerged === 'function') wowMerged();
     $('#ws').scrollIntoView({behavior:'smooth', block:'start'});
   }catch(e){
     log('รวมข้อมูลไม่สำเร็จ: ' + e.message, true);
@@ -72,6 +73,7 @@ $$('.tab').forEach(t => t.onclick = () => {
   $('#v-' + t.dataset.view).classList.add('on');
   $('#exportbar').classList.toggle('on', !['pivot','sheet'].includes(t.dataset.view));
   if (t.dataset.view === 'table') paint();
+  if (typeof moveInk === 'function') moveInk();
 });
 
 let tmr, cfgTmr;
@@ -201,11 +203,13 @@ document.addEventListener('click', e => {
 
 $('#dClose').onclick = closeDrawer;
 $('#scrim').onclick = closeDrawer;
-$('#theme').onclick = () => {
+function flipTheme(){
   const cur = document.documentElement.dataset.theme;
   document.documentElement.dataset.theme = cur === 'dark' ? 'light' : 'dark';
   if (merged.length) renderDash();
-};
+}
+// themeSwap ใน 21-wow.js ทำวงกลมกระจายจากปุ่ม · ถ้าไม่มีก็สลับเฉย ๆ
+$('#theme').onclick = e => typeof themeSwap === 'function' ? themeSwap(e, flipTheme) : flipTheme();
 const doReset = () => {
   if (merged.length && !confirm('ล้างไฟล์และผลลัพธ์ทั้งหมด?')) return;
   editMode = false; pending.clear(); updateEditBar();

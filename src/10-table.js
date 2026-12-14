@@ -59,7 +59,7 @@ function openDrawer(r, el){
   $('#dSub').textContent = r[17] + ' · ' + (r[19] || 'ไม่มีสถานะ');
   $('#dBody').innerHTML = COLS.map((c,j) => {
     const v = NUM.has(j) ? (typeof r[j]==='number'?fmtMoney(r[j]):'') : r[j];
-    return `<div class="dl"><dt>${esc(c.trim())}</dt><dd class="${NUM.has(j)||CODE.has(j)?'mono':''}">${esc(v)||'<span style="color:var(--faint)">—</span>'}</dd></div>`;
+    return `<div class="dl"><dt>${esc(c.trim())}</dt><dd class="${NUM.has(j)||CODE.has(j)?'mono':''}">${esc(v)||'<span class="nil">—</span>'}</dd></div>`;
   }).join('');
   $('#drawer').classList.add('on'); $('#scrim').classList.add('on');
   $('#drawer').setAttribute('aria-hidden','false');

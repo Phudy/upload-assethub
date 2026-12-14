@@ -10,173 +10,317 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 /* === css/01-tokens.css === */
+/* ทุกสีของแอปอยู่ในไฟล์นี้ที่เดียว · ไฟล์อื่นห้ามเขียนสีตาย ให้อ้างตัวแปรเท่านั้น */
 :root{
-  --bg:#12101F; --surface:#1A182C; --surface2:#221F39; --line:#2F2B4C; --line2:#3B3660;
-  --text:#EDEAF7; --muted:#9A93BC; --faint:#6E6790;
-  --brand:#8B5CF6; --brand2:#C4A5FF; --amber:#F59E0B; --ok:#34D399; --warn:#FB7185; --info:#38BDF8;
+  --bg:#0B0918; --bg2:#100D22; --surface:#15122A; --surface2:#1E1A38; --line:#2A2550; --line2:#3A3468;
+  --text:#EEEBFA; --muted:#9C95C2; --faint:#6C6593;
+  --brand:#8B5CF6; --brand2:#C4A5FF; --cyan:#22D3EE; --pink:#F472B6;
+  --amber:#F59E0B; --ok:#34D399; --warn:#FB7185; --info:#38BDF8;
+  --on-brand:#FFFFFF; --on-amber:#231502; --on-ok:#06281C;
+
+  /* กระจกและแสง */
+  --glass:color-mix(in srgb,var(--surface) 72%,transparent);
+  --glass-strong:color-mix(in srgb,var(--surface) 88%,transparent);
+  --glass-line:color-mix(in srgb,var(--brand2) 16%,transparent);
+  --glass-hi:rgba(255,255,255,.06);
+  --grad:linear-gradient(120deg,var(--brand),var(--pink) 45%,var(--cyan));
+  --grad-soft:linear-gradient(120deg,color-mix(in srgb,var(--brand) 55%,transparent),color-mix(in srgb,var(--cyan) 45%,transparent));
+  --glow-brand:rgba(139,92,246,.55); --glow-cyan:rgba(34,211,238,.45); --glow-ok:rgba(52,211,153,.55);
+  --aurora-a:rgba(139,92,246,.42); --aurora-b:rgba(34,211,238,.26); --aurora-c:rgba(244,114,182,.22);
+  --grid-line:rgba(196,165,255,.055);
+  --scrim:rgba(5,4,14,.62);
+  --sheen:rgba(255,255,255,.42);
+
+  /* ชุดสีกราฟ · 08-dashboard อ่านผ่าน getComputedStyle */
+  --c1:#8B5CF6; --c2:#34D399; --c3:#F59E0B; --c4:#38BDF8; --c5:#FB7185;
+  --c6:#A78BFA; --c7:#22D3EE; --c8:#FBBF24; --c9:#F472B6; --c10:#4ADE80;
+
   --shadow:0 18px 40px -22px rgba(0,0,0,.85);
+  --shadow-lg:0 40px 90px -40px rgba(0,0,0,.9);
   --mono:'IBM Plex Mono',ui-monospace,monospace;
-  --r:10px;
+  --r:12px; --r-lg:20px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --spring:cubic-bezier(.2,.9,.3,1.3);
 }
 [data-theme=light]{
-  --bg:#F6F5FB; --surface:#FFFFFF; --surface2:#F2F0FA; --line:#E4E0F0; --line2:#D3CDE8;
-  --text:#1C1930; --muted:#615C7F; --faint:#8A85A6;
-  --brand:#7C3AED; --brand2:#5B21B6; --amber:#D97706; --ok:#059669; --warn:#E11D48; --info:#0284C7;
+  --bg:#F4F2FC; --bg2:#ECE8FA; --surface:#FFFFFF; --surface2:#F3F0FB; --line:#E2DDF2; --line2:#D0C9EA;
+  --text:#1A1730; --muted:#5F5A80; --faint:#8A85A8;
+  --brand:#7C3AED; --brand2:#5B21B6; --cyan:#0891B2; --pink:#DB2777;
+  --amber:#D97706; --ok:#059669; --warn:#E11D48; --info:#0284C7;
+
+  --glass:color-mix(in srgb,var(--surface) 78%,transparent);
+  --glass-strong:color-mix(in srgb,var(--surface) 92%,transparent);
+  --glass-line:color-mix(in srgb,var(--brand) 14%,transparent);
+  --glass-hi:rgba(255,255,255,.7);
+  --glow-brand:rgba(124,58,237,.32); --glow-cyan:rgba(8,145,178,.25); --glow-ok:rgba(5,150,105,.35);
+  --aurora-a:rgba(124,58,237,.16); --aurora-b:rgba(8,145,178,.12); --aurora-c:rgba(219,39,119,.10);
+  --grid-line:rgba(91,33,182,.05);
+  --scrim:rgba(30,20,70,.28);
+  --sheen:rgba(255,255,255,.6);
+
+  --c1:#7C3AED; --c2:#059669; --c3:#D97706; --c4:#0284C7; --c5:#E11D48;
+  --c6:#8B5CF6; --c7:#0891B2; --c8:#CA8A04; --c9:#DB2777; --c10:#16A34A;
+
   --shadow:0 14px 34px -22px rgba(40,20,90,.35);
+  --shadow-lg:0 40px 80px -40px rgba(40,20,90,.45);
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;height:100%}
+html,body{margin:0;padding:0;min-height:100%}
 body{
   background:var(--bg); color:var(--text);
   font-family:'IBM Plex Sans Thai',system-ui,sans-serif; font-weight:300;
   font-size:14.5px; line-height:1.6; -webkit-font-smoothing:antialiased;
 }
 button,input,select{font-family:inherit}
+::selection{background:color-mix(in srgb,var(--brand) 40%,transparent)}
 ::-webkit-scrollbar{width:11px;height:11px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--line2);border-radius:6px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:var(--brand)}
 
 /* === css/02-chrome.css === */
 /* ---------- chrome ---------- */
 .topbar{
-  position:sticky;top:0;z-index:60;background:var(--bg);
-  border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:60;
+  background:color-mix(in srgb,var(--bg) 70%,transparent);
+  backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+  border-bottom:1px solid var(--glass-line);
 }
-.topbar .in{max-width:1440px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;gap:18px}
-.brand{display:flex;align-items:center;gap:11px;min-width:0}
-.mark{width:30px;height:30px;flex:none}
+.topbar::after{
+  content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--brand) 30%,var(--cyan) 70%,transparent);opacity:.55
+}
+.topbar .in{max-width:1440px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.mark{width:34px;height:34px;flex:none;filter:drop-shadow(0 0 10px var(--glow-brand))}
+.mark .mk-core{transform-origin:23px 16px;animation:mkpulse 2.6s ease-in-out infinite}
+@keyframes mkpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 .brand h1{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.brand h1 b{font-weight:600;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand small{display:block;font-size:11.5px;color:var(--muted);font-weight:300;line-height:1.3}
-.steps{display:flex;align-items:center;gap:6px;margin-left:12px}
-.step{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--faint)}
-.step i{width:20px;height:20px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-style:normal}
-.step.on{color:var(--text)} .step.on i{border-color:var(--brand);color:var(--brand)}
-.step.done i{background:var(--brand);border-color:var(--brand);color:#fff}
-.step em{width:22px;height:1px;background:var(--line2);display:block}
-.grow{flex:1}
-.iconbtn{
-  background:transparent;border:1px solid var(--line);color:var(--muted);
-  width:34px;height:34px;border-radius:8px;cursor:pointer;display:grid;place-items:center;transition:.15s
-}
-.iconbtn:hover{color:var(--brand);border-color:var(--brand)}
 
-.page{max-width:1440px;margin:0 auto;padding:30px 22px 120px}
+.steps{display:flex;align-items:center;gap:6px;margin-left:12px;padding:5px 10px;border:1px solid var(--line);border-radius:99px;background:var(--glass)}
+.step{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--faint);transition:color .3s}
+.step i{width:20px;height:20px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-style:normal;transition:.3s var(--ease)}
+.step.on{color:var(--text)} .step.on i{border-color:var(--brand);color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 16%,transparent)}
+.step.done i{background:var(--grad);border-color:transparent;color:var(--on-brand);box-shadow:0 0 14px var(--glow-brand)}
+.step em{width:22px;height:1px;background:var(--line2);display:block;transition:background .3s}
+.step.done + em{background:linear-gradient(90deg,var(--brand),var(--cyan))}
+.grow{flex:1}
+
+.iconbtn{
+  background:var(--glass);border:1px solid var(--line);color:var(--muted);
+  width:36px;height:36px;border-radius:10px;cursor:pointer;display:grid;place-items:center;
+  transition:color .15s,border-color .15s,box-shadow .2s,transform .15s
+}
+.iconbtn:hover{color:var(--brand2);border-color:var(--brand);box-shadow:0 0 18px -4px var(--glow-brand)}
+.iconbtn:active{transform:scale(.94)}
+.kbdbtn{
+  display:inline-flex;align-items:center;gap:10px;height:36px;padding:0 8px 0 12px;
+  border:1px solid var(--line);border-radius:10px;background:var(--glass);color:var(--muted);
+  font-size:12.5px;cursor:pointer;transition:border-color .15s,color .15s,box-shadow .2s
+}
+.kbdbtn:hover{border-color:var(--brand);color:var(--text);box-shadow:0 0 18px -4px var(--glow-brand)}
+kbd{
+  font-family:var(--mono);font-size:10.5px;color:var(--muted);background:var(--surface2);
+  border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;line-height:1.5
+}
+
+.page{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:30px 22px 120px}
 
 /* ---------- buttons ---------- */
 .btn{
-  border:1px solid transparent;border-radius:8px;padding:9px 16px;font-size:13.5px;font-weight:500;
-  cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:8px;white-space:nowrap
+  position:relative;border:1px solid transparent;border-radius:10px;padding:9px 16px;font-size:13.5px;font-weight:500;
+  cursor:pointer;transition:transform .15s,box-shadow .2s,border-color .15s,color .15s,background .2s,filter .15s;
+  display:inline-flex;align-items:center;gap:8px;white-space:nowrap;text-decoration:none
 }
+.btn:active:not(:disabled){transform:translateY(1px) scale(.98)}
+.btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.btn-p{background:var(--brand);color:#fff}
-.btn-p:hover:not(:disabled){filter:brightness(1.12)}
-.btn-g{background:transparent;color:var(--text);border-color:var(--line2)}
-.btn-g:hover:not(:disabled){border-color:var(--brand);color:var(--brand)}
-.btn-a{background:var(--amber);color:#231502}
+.btn-p{background:var(--grad);background-size:160% 100%;color:var(--on-brand);box-shadow:0 8px 22px -10px var(--glow-brand),inset 0 1px 0 var(--glass-hi)}
+.btn-p:hover:not(:disabled){background-position:100% 0;box-shadow:0 12px 28px -10px var(--glow-brand),inset 0 1px 0 var(--glass-hi)}
+.btn-g{background:var(--glass);color:var(--text);border-color:var(--line2)}
+.btn-g:hover:not(:disabled){border-color:var(--brand);color:var(--brand2);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 12%,transparent)}
+.btn-a{background:var(--amber);color:var(--on-amber);box-shadow:0 8px 20px -12px var(--amber)}
 .btn-a:hover:not(:disabled){filter:brightness(1.08)}
-.btn-s{padding:5px 10px;font-size:12px}
+.btn-s{padding:5px 10px;font-size:12px;border-radius:8px}
+.btn-wide{width:100%;justify-content:center}
+.row-gap{display:flex;gap:9px;flex-wrap:wrap}
 
 /* === css/03-import.css === */
 /* ---------- import ---------- */
-.import{display:grid;grid-template-columns:1fr 80px 320px;align-items:center}
+.import{display:grid;grid-template-columns:1fr 96px 340px;align-items:center}
 .ports{display:flex;flex-direction:column;gap:12px}
 .wirebox{position:relative;align-self:stretch}
 .wirebox svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .wire{fill:none;stroke:var(--line2);stroke-width:1.5;transition:stroke .3s}
-.wire.live{stroke:var(--brand)}
+.wire.live{stroke:var(--brand);filter:drop-shadow(0 0 4px var(--glow-brand))}
+/* อนุภาคแสงวิ่งตามสายที่ต่อแล้ว · เส้นประซ้อนบนสายจริง */
+.beam{fill:none;stroke:var(--cyan);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:2 22;opacity:0;transition:opacity .4s}
+.beam.live{opacity:1;animation:beam 1.1s linear infinite}
+@keyframes beam{to{stroke-dashoffset:-24}}
+html:not(.cur-on) .beam.live{animation:none}
 
 .port{
-  display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
-  padding:15px 17px;cursor:pointer;transition:.16s;position:relative;overflow:hidden
+  display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;
+  background:var(--glass);border:1px solid var(--line);border-radius:var(--r);
+  padding:15px 17px;cursor:pointer;transition:border-color .2s,box-shadow .25s,transform .25s var(--ease);
+  position:relative;overflow:hidden
 }
-.port:hover{border-color:var(--line2);transform:translateY(-1px)}
+.port:hover{border-color:var(--line2);box-shadow:0 14px 30px -20px var(--glow-brand)}
 .port:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.port.loaded{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
-.port.bad{border-color:color-mix(in srgb,var(--warn) 50%,var(--line))}
-.port .tag{
-  font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line2);
-  border-radius:6px;text-align:center;padding:5px 0;letter-spacing:.02em
+.port.loaded{border-color:color-mix(in srgb,var(--ok) 50%,var(--line));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 14%,transparent),0 10px 30px -22px var(--glow-ok)}
+.port.loaded::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--ok) 18%,transparent) 50%,transparent 70%);
+  transform:translateX(-120%);animation:portscan 1.1s var(--ease) forwards
 }
-.port.loaded .tag{color:var(--ok);border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+@keyframes portscan{to{transform:translateX(120%)}}
+.port.bad{border-color:color-mix(in srgb,var(--warn) 50%,var(--line));animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+.port .tag{
+  font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted);border:1px solid var(--line2);
+  border-radius:9px;text-align:center;padding:9px 0;letter-spacing:.04em;background:var(--surface2);transition:.3s
+}
+.port.loaded .tag{color:var(--ok);border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);box-shadow:0 0 16px -6px var(--glow-ok)}
 .port.bad .tag{color:var(--warn);border-color:var(--warn)}
 .port h3{margin:0;font-size:14.5px;font-weight:500}
 .port .note{margin:0;font-size:12px;color:var(--muted);font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46ch}
 .port .cnt{font-family:var(--mono);font-size:12.5px;color:var(--ok);text-align:right}
-.port .cnt b{display:block;font-size:15px;font-weight:500}
+.port .cnt b{display:block;font-size:16px;font-weight:500}
 .port .cnt s{display:block;font-size:11px;color:var(--faint);text-decoration:none}
 
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.panel{
+  background:var(--glass);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;
+  box-shadow:inset 0 1px 0 var(--glass-hi)
+}
 .panel h3{margin:0 0 3px;font-size:14.5px;font-weight:600}
 .panel p.sub{margin:0 0 16px;font-size:12.5px;color:var(--muted)}
+.panel p.sub.tight{margin:14px 0 0}
+.mergecore{position:relative}
+.mergecore::after{
+  content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:var(--grad);opacity:0;transition:opacity .4s;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude
+}
+.mergecore.ready::after{opacity:1}
+.mergecore.ready{box-shadow:0 20px 50px -30px var(--glow-brand),inset 0 1px 0 var(--glass-hi)}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
 input[type=text],select{
-  width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);
-  border-radius:8px;padding:8px 11px;font-size:13px
+  width:100%;background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--text);border:1px solid var(--line);
+  border-radius:10px;padding:9px 12px;font-size:13px;transition:border-color .15s,box-shadow .2s
 }
 input[type=text]{font-family:var(--mono)}
-input:focus,select:focus{outline:none;border-color:var(--brand)}
+input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent)}
+
 .dzhero{
-  border:2px dashed var(--line2);border-radius:16px;padding:34px 28px;margin-bottom:22px;
-  display:flex;align-items:center;justify-content:center;gap:22px;cursor:pointer;
-  background:var(--surface);transition:.16s;text-align:left;width:100%
+  position:relative;border:1.5px dashed var(--line2);border-radius:var(--r-lg);padding:38px 28px;margin-bottom:22px;
+  display:flex;align-items:center;justify-content:center;gap:24px;cursor:pointer;
+  background:var(--glass);transition:border-color .2s,background .2s,box-shadow .3s;text-align:left;width:100%;color:var(--text);overflow:hidden
 }
-.dzhero:hover{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 6%,var(--surface))}
+.dzhero:hover{border-color:var(--brand);box-shadow:0 24px 60px -36px var(--glow-brand)}
 .dzhero:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 .dzhero .ico{
-  width:56px;height:56px;border-radius:16px;flex:none;display:grid;place-items:center;
-  background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand)
+  position:relative;width:64px;height:64px;border-radius:18px;flex:none;display:grid;place-items:center;
+  background:var(--grad);color:var(--on-brand);box-shadow:0 12px 30px -10px var(--glow-brand)
 }
-.dzhero h2{margin:0 0 3px;font-size:17px;font-weight:600}
+.dzhero .ico::before,.dzhero .ico::after{
+  content:'';position:absolute;inset:-8px;border-radius:24px;border:1px solid color-mix(in srgb,var(--brand) 50%,transparent);
+  animation:halo 2.8s ease-out infinite
+}
+.dzhero .ico::after{animation-delay:1.4s}
+@keyframes halo{from{transform:scale(.85);opacity:.9}to{transform:scale(1.35);opacity:0}}
+html:not(.cur-on) .dzhero .ico::before,html:not(.cur-on) .dzhero .ico::after{animation:none;opacity:0}
+.dzhero .ico svg{animation:bob 2.4s ease-in-out infinite}
+.dzhero h2{margin:0 0 3px;font-size:18px;font-weight:600}
 .dzhero p{margin:0;font-size:13px;color:var(--muted)}
-.dzhero .fmt{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap}
+.dzhero .fmt{margin-top:9px;display:flex;gap:6px;flex-wrap:wrap}
 .dzhero .fmt span{
   font-family:var(--mono);font-size:11px;color:var(--muted);
-  border:1px solid var(--line);border-radius:99px;padding:2px 9px
+  border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--surface2)
 }
-.dzhero.over{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--surface))}
+.dzhero.over{border-color:var(--cyan);border-style:solid;background:color-mix(in srgb,var(--brand) 10%,var(--glass))}
 
 .dragveil{
   position:fixed;inset:0;z-index:200;display:none;place-items:center;
-  background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(6px)
+  background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(10px)
 }
-.dragveil.on{display:grid}
+.dragveil.on{display:grid;animation:fade .2s ease}
 .dragveil .box{
-  border:2.5px dashed var(--brand);border-radius:24px;padding:64px 96px;text-align:center;
-  background:color-mix(in srgb,var(--brand) 8%,var(--surface))
+  position:relative;border-radius:28px;padding:68px 104px;text-align:center;
+  background:var(--glass-strong);box-shadow:var(--shadow-lg),0 0 80px -20px var(--glow-brand)
 }
-.dragveil h2{margin:16px 0 4px;font-size:22px;font-weight:600}
+.dragveil .box::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;
+  background:conic-gradient(from var(--spin,0deg),var(--brand),var(--cyan),var(--pink),var(--brand));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:spinvar 3s linear infinite
+}
+@property --spin{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spinvar{to{--spin:360deg}}
+.dragveil .box svg{margin:0 auto;display:block;color:var(--brand);animation:bob 1.6s ease-in-out infinite}
+.dragveil h2{margin:16px 0 4px;font-size:24px;font-weight:600}
 .dragveil p{margin:0;color:var(--muted);font-size:14px}
 .log{margin-top:12px;font-family:var(--mono);font-size:12px;color:var(--muted);min-height:20px}
 .log.err{color:var(--warn)}
+@keyframes bob{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px)}}
+@keyframes fade{from{opacity:0}}
 
 /* === css/04-workspace.css === */
 /* ---------- workspace ---------- */
-.ws{display:none;margin-top:40px}
-.ws.on{display:block}
-.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:24px;overflow-x:auto}
+.ws{display:none;margin-top:44px}
+.ws.on{display:block;animation:rise .6s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+
+/* แท็บแบบแคปซูล มีแถบไฮไลต์เลื่อนตามแท็บที่เลือก (.tabink จัดตำแหน่งใน 21-wow.js) */
+.tabs{
+  position:relative;display:flex;gap:2px;margin-bottom:24px;overflow-x:auto;
+  padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--glass);width:max-content;max-width:100%
+}
+.tabink{
+  position:absolute;top:5px;bottom:5px;left:0;width:0;border-radius:10px;pointer-events:none;
+  background:var(--grad-soft);box-shadow:0 6px 20px -8px var(--glow-brand),inset 0 1px 0 var(--glass-hi);
+  transition:transform .45s var(--spring),width .45s var(--spring);will-change:transform
+}
 .tab{
-  background:transparent;border:none;border-bottom:2px solid transparent;color:var(--muted);
-  padding:11px 17px;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap;transition:.15s
+  position:relative;z-index:1;background:transparent;border:none;border-radius:10px;color:var(--muted);
+  padding:9px 17px;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap;transition:color .2s
 }
 .tab:hover{color:var(--text)}
-.tab.on{color:var(--brand);border-bottom-color:var(--brand)}
+.tab.on{color:var(--text)}
+.tab:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
 .tab span{font-family:var(--mono);font-size:11px;color:var(--faint);margin-left:6px}
-.view{display:none} .view.on{display:block}
+.tab.on span{color:var(--brand2)}
+.tabs:not(.inked) .tab.on{background:var(--grad-soft)}
+.view{display:none} .view.on{display:block;animation:viewin .35s var(--ease)}
+@keyframes viewin{from{opacity:0;transform:translateY(8px)}}
 
 /* ---------- kpi ---------- */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:12px}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden}
-.kpi .k{font-size:12px;color:var(--muted);margin-bottom:4px}
-.kpi .v{font-family:var(--mono);font-size:22px;font-weight:500;letter-spacing:-.02em}
-.kpi .v.sm{font-size:17px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi{
+  background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:17px 18px 15px;
+  position:relative;overflow:hidden;box-shadow:inset 0 1px 0 var(--glass-hi);
+  --tone:var(--brand);transition:border-color .2s,box-shadow .25s,transform .25s var(--ease)
+}
+.kpi.ok{--tone:var(--ok)} .kpi.amber{--tone:var(--amber)} .kpi.info{--tone:var(--info)}
+.kpi:hover{border-color:color-mix(in srgb,var(--tone) 45%,var(--line));box-shadow:0 16px 36px -24px var(--tone)}
+.kpi .k{font-size:12px;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.kpi .k::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--tone);box-shadow:0 0 10px var(--tone)}
+.kpi .v{font-family:var(--mono);font-size:24px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .v.sm{font-size:18px}
 .kpi .d{font-size:11.5px;color:var(--faint);margin-top:3px}
-.kpi::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--brand);opacity:.75}
-.kpi.ok::after{background:var(--ok)} .kpi.amber::after{background:var(--amber)} .kpi.info::after{background:var(--info)}
+.kpi::after{
+  content:'';position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,color-mix(in srgb,var(--tone) 28%,transparent),transparent 70%)
+}
 
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;margin-top:14px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.card{
+  background:var(--glass);border:1px solid var(--line);border-radius:var(--r-lg);padding:19px 21px;
+  box-shadow:inset 0 1px 0 var(--glass-hi);transition:border-color .2s,box-shadow .25s,transform .25s var(--ease)
+}
+.card:hover{border-color:var(--line2);box-shadow:0 20px 44px -30px var(--glow-brand),inset 0 1px 0 var(--glass-hi)}
 .card h4{margin:0 0 2px;font-size:13.5px;font-weight:600}
 .card .cap{margin:0 0 16px;font-size:11.5px;color:var(--muted)}
 
@@ -184,95 +328,138 @@ input:focus,select:focus{outline:none;border-color:var(--brand)}
 .brow{display:grid;grid-template-columns:1fr auto;gap:10px;font-size:12.5px;align-items:baseline}
 .brow .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brow .vl{font-family:var(--mono);color:var(--muted);font-size:12px}
-.btrack{grid-column:1/-1;height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-top:-4px}
-.btrack i{display:block;height:100%;background:var(--brand);border-radius:3px}
+.btrack{grid-column:1/-1;height:6px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-top:-4px}
+.btrack i{display:block;height:100%;background:var(--grad);border-radius:4px;transform-origin:left;box-shadow:0 0 10px -2px var(--glow-brand)}
 
-.donutwrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.donutwrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+#donut svg{overflow:visible;filter:drop-shadow(0 6px 18px var(--glow-brand))}
+#donut circle{transition:stroke-width .2s}
+#donut circle:hover{stroke-width:24}
 .legend{flex:1;min-width:170px;display:flex;flex-direction:column;gap:7px}
 .lg{display:grid;grid-template-columns:9px 1fr auto;gap:9px;align-items:center;font-size:12.5px}
-.lg i{width:9px;height:9px;border-radius:2px}
+.lg i{width:9px;height:9px;border-radius:3px}
 .lg b{font-family:var(--mono);font-weight:400;font-size:12px;color:var(--muted)}
+
+/* แอนิเมชันเปิดตัวครั้งแรกหลังรวมข้อมูล · ใส่คลาส .intro ชั่วคราวที่ #v-dash */
+.intro .kpi{animation:kin .6s var(--ease) both}
+.intro .kpi:nth-child(2){animation-delay:.06s} .intro .kpi:nth-child(3){animation-delay:.12s}
+.intro .kpi:nth-child(4){animation-delay:.18s} .intro .kpi:nth-child(5){animation-delay:.24s}
+.intro .kpi:nth-child(6){animation-delay:.3s}
+@keyframes kin{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.intro .card{animation:kin .7s .2s var(--ease) both}
+.intro .btrack i{animation:grow 1.1s .35s var(--ease) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.intro #donut svg{animation:donutin 1s .2s var(--spring) both}
+@keyframes donutin{from{opacity:0;transform:rotate(-120deg) scale(.6)}}
 
 /* === css/05-table.css === */
 /* ---------- toolbar / table ---------- */
 .bar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .bar input[type=text]{flex:1 1 250px;width:auto}
 .bar select{flex:0 1 180px;width:auto}
+.search{position:relative;flex:1 1 260px;display:flex}
+.search input[type=text]{flex:1;padding-left:36px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--faint);pointer-events:none}
+.search kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%)}
+.search input:focus ~ svg{color:var(--brand)}
 .chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
 .chip{
-  display:inline-flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--line);
-  border-radius:99px;padding:4px 6px 4px 12px;font-size:12px;color:var(--muted)
+  display:inline-flex;align-items:center;gap:7px;background:color-mix(in srgb,var(--brand) 10%,var(--surface2));
+  border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));
+  border-radius:99px;padding:4px 6px 4px 12px;font-size:12px;color:var(--muted);animation:kin .25s var(--ease)
 }
 .chip b{color:var(--text);font-weight:500}
 .chip button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0 4px}
 .chip button:hover{color:var(--warn)}
+.chip button.all{padding:0 8px}
 
 .vt{
   border:1px solid var(--line);border-radius:var(--r);overflow:auto;height:min(62vh,600px);
-  background:var(--surface);position:relative
+  background:var(--glass-strong);position:relative;box-shadow:inset 0 1px 0 var(--glass-hi)
 }
-.vhead{position:sticky;top:0;z-index:5;display:grid;background:var(--surface2);border-bottom:1px solid var(--line2)}
+.vt.short{height:min(46vh,400px)}
+.vhead{
+  position:sticky;top:0;z-index:5;display:grid;border-bottom:1px solid var(--line2);
+  background:color-mix(in srgb,var(--surface2) 92%,transparent);backdrop-filter:blur(8px)
+}
 .vhead .h{
-  padding:9px 11px;font-size:12px;font-weight:600;border-right:1px solid var(--line);
-  cursor:pointer;user-select:none;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden
+  padding:10px 11px;font-size:12px;font-weight:600;border-right:1px solid var(--line);
+  cursor:pointer;user-select:none;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;transition:color .15s
 }
-.vhead .h:hover{color:var(--brand)}
+.vhead .h:hover{color:var(--brand2)}
 .vhead .h.num{justify-content:flex-end}
-.vhead .h em{font-style:normal;font-size:10px;color:var(--brand)}
+.vhead .h.static{cursor:default}
+.vhead .h em{font-style:normal;font-size:10px;color:var(--cyan)}
 .vbody{position:relative}
-.vrow{position:absolute;left:0;display:grid;align-items:center;cursor:pointer;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
-.vrow:hover{background:var(--surface2)}
-.vrow.sel{background:color-mix(in srgb,var(--brand) 14%,transparent)}
+.vrow{position:absolute;left:0;display:grid;align-items:center;cursor:pointer;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);transition:background .12s}
+.vrow:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--brand) 12%,transparent),color-mix(in srgb,var(--cyan) 5%,transparent))}
+.vrow.sel{background:color-mix(in srgb,var(--brand) 18%,transparent);box-shadow:inset 3px 0 0 var(--brand)}
 .vrow .c{padding:0 11px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:color-mix(in srgb,var(--text) 88%,transparent)}
-.vrow .c.num{text-align:right;font-family:var(--mono)}
+.vrow .c.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
 .vrow .c.code{font-family:var(--mono)}
 .vrow .c.neg{color:var(--warn)}
 .empty{padding:60px 20px;text-align:center;color:var(--muted);font-size:13px}
+.empty[hidden]{display:none}
 .tfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--muted);font-family:var(--mono);flex-wrap:wrap;gap:10px}
 
 /* ---------- column picker ---------- */
 .pop{position:relative}
 .popmenu{
-  position:absolute;right:0;top:calc(100% + 6px);z-index:40;background:var(--surface);
-  border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow);padding:10px;
+  position:absolute;right:0;top:calc(100% + 8px);z-index:40;background:var(--glass-strong);backdrop-filter:blur(14px);
+  border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:10px;
   width:270px;max-height:340px;overflow:auto;display:none
 }
-.popmenu.on{display:block}
+.popmenu.on{display:block;animation:popin .2s var(--spring)}
+@keyframes popin{from{opacity:0;transform:translateY(-6px) scale(.97)}}
 .popmenu label{display:flex;align-items:center;gap:9px;padding:5px 7px;border-radius:6px;font-size:12.5px;cursor:pointer}
 .popmenu label:hover{background:var(--surface2)}
 input[type=checkbox]{accent-color:var(--brand);width:14px;height:14px}
 .popmenu .act{display:flex;gap:7px;padding:8px 6px 4px;border-top:1px solid var(--line);margin-top:6px}
 
 /* ---------- drawer ---------- */
-.scrim{position:fixed;inset:0;background:rgba(8,6,18,.55);z-index:80;display:none}
-.scrim.on{display:block}
+.scrim{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(3px);z-index:80;display:none}
+.scrim.on{display:block;animation:fade .2s ease}
 .drawer{
-  position:fixed;top:0;right:0;bottom:0;width:min(460px,92vw);background:var(--surface);
-  border-left:1px solid var(--line2);z-index:90;transform:translateX(100%);transition:transform .22s ease;
-  display:flex;flex-direction:column
+  position:fixed;top:12px;right:12px;bottom:12px;width:min(460px,92vw);
+  background:var(--glass-strong);backdrop-filter:blur(18px) saturate(1.3);
+  border:1px solid var(--line2);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);
+  z-index:90;transform:translateX(calc(100% + 24px));transition:transform .4s var(--spring);
+  display:flex;flex-direction:column;overflow:hidden
 }
 .drawer.on{transform:none}
-.drawer header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:12px}
+.drawer::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--grad)}
+.drawer header{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:12px}
+.drawer header > div{flex:1}
 .drawer header h3{margin:0;font-size:15px;font-weight:600}
 .drawer header p{margin:2px 0 0;font-size:12px;color:var(--muted);font-family:var(--mono)}
 .drawer .body{overflow:auto;padding:8px 22px 28px}
 .dl{display:grid;grid-template-columns:130px 1fr;gap:2px 14px;padding:9px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);font-size:13px}
+.drawer.on .dl{animation:kin .35s var(--ease) both}
 .dl dt{color:var(--muted);font-size:12px}
 .dl dd{margin:0;word-break:break-word}
 .dl dd.mono{font-family:var(--mono)}
+.dl dd .nil{color:var(--faint)}
+
 
 /* === css/06-quality.css === */
 /* ---------- quality ---------- */
-.issue{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:var(--r);padding:15px 18px;margin-bottom:11px}
-.issue.good{border-left-color:var(--ok)}
+.issue{
+  --tone:var(--amber);position:relative;background:var(--glass);border:1px solid var(--line);
+  border-radius:var(--r);padding:16px 18px;margin-bottom:11px;overflow:hidden;box-shadow:inset 0 1px 0 var(--glass-hi)
+}
+.issue::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tone);box-shadow:0 0 14px var(--tone)}
+.issue.good{--tone:var(--ok)}
 .ihead{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
-.ihead .ic{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber);flex:none;font-size:14px}
-.issue.good .ihead .ic{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.ihead .ic{
+  width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:14px;font-weight:600;
+  background:color-mix(in srgb,var(--tone) 16%,transparent);color:var(--tone);box-shadow:0 0 16px -6px var(--tone)
+}
+.ihead .itxt{flex:1;min-width:230px}
 .ihead h4{margin:0 0 2px;font-size:13.5px;font-weight:600}
 .ihead p{margin:0;font-size:12.5px;color:var(--muted)}
-.ihead .n{font-family:var(--mono);color:var(--text)}
+.ihead .n{font-family:var(--mono);color:var(--tone);margin-left:4px}
 .ibody{display:none;margin-top:15px;padding-top:15px;border-top:1px solid var(--line)}
-.ibody.on{display:block}
+.ibody.on{display:block;animation:viewin .3s var(--ease)}
 .ibody .tfoot{margin-top:9px}
 
 /* === css/07-cursor.css === */
@@ -328,14 +515,14 @@ html.cur-on.busy, html.cur-on.busy *{cursor:progress}
   position:fixed;left:0;top:0;width:380px;height:380px;margin:-190px 0 0 -190px;
   border-radius:50%;pointer-events:none;z-index:45;opacity:0;transition:opacity .45s ease;
   mix-blend-mode:screen;will-change:transform;
-  background:radial-gradient(circle,
-    rgba(168,85,247,.30) 0%, rgba(139,92,246,.16) 34%, rgba(34,211,238,.07) 55%, transparent 70%)
+  background:radial-gradient(circle,var(--aurora-a) 0%,color-mix(in srgb,var(--aurora-a) 45%,transparent) 34%,color-mix(in srgb,var(--aurora-b) 30%,transparent) 55%,transparent 70%)
 }
 .cursorglow.on{opacity:1}
-[data-theme=light] .cursorglow{
-  mix-blend-mode:multiply;
-  background:radial-gradient(circle,
-    rgba(124,58,237,.12) 0%, rgba(124,58,237,.06) 40%, transparent 70%)
+[data-theme=light] .cursorglow{mix-blend-mode:multiply}
+
+/* เอียงการ์ดแบบ 3D ตามเมาส์ · --rx --ry ตั้งจาก fxFrame ใน 19-cursor-fx.js */
+html.cur-on .card.fx-on,html.cur-on .kpi.fx-on,html.cur-on .port.fx-on{
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-2px)
 }
 
 /* === css/08-editing.css === */
@@ -343,7 +530,7 @@ html.cur-on.busy, html.cur-on.busy *{cursor:progress}
 .vrow .c[contenteditable="true"]{cursor:text;border-radius:4px}
 .vrow .c[contenteditable="true"]:hover{box-shadow:inset 0 0 0 1px var(--line2)}
 .vrow .c[contenteditable="true"]:focus{
-  outline:none;box-shadow:inset 0 0 0 2px var(--brand);background:var(--bg);
+  outline:none;box-shadow:inset 0 0 0 2px var(--brand),0 0 16px -4px var(--glow-brand);background:var(--bg);
   color:var(--text);overflow:visible;white-space:nowrap
 }
 .vrow .c.dirty{background:color-mix(in srgb,var(--amber) 20%,transparent);color:var(--text)}
@@ -351,16 +538,15 @@ html.cur-on.busy, html.cur-on.busy *{cursor:progress}
 .vhead .h.locked::after{content:' 🔒';font-size:9px;opacity:.6}
 
 .editbar{
-  position:fixed;left:0;right:0;bottom:0;z-index:55;display:none;
-  background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(10px);
-  border-top:2px solid var(--amber)
+  position:fixed;left:50%;bottom:16px;z-index:55;display:none;transform:translateX(-50%);width:min(1100px,calc(100% - 32px));
+  background:var(--glass-strong);backdrop-filter:blur(16px);border:1px solid color-mix(in srgb,var(--amber) 55%,var(--line));
+  border-radius:18px;box-shadow:var(--shadow-lg),0 0 40px -18px var(--amber)
 }
-.editbar.on{display:block;animation:ebin .2s ease}
-@keyframes ebin{from{transform:translateY(100%)}}
-.editbar .in{max-width:1440px;margin:0 auto;padding:11px 22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.editbar.on{display:block;animation:dockin .45s var(--spring)}
+.editbar .in{padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .editbar .ebadge{
   min-width:30px;height:30px;padding:0 9px;border-radius:99px;display:grid;place-items:center;
-  background:var(--amber);color:#241703;font-family:var(--mono);font-weight:600;font-size:13px
+  background:var(--amber);color:var(--on-amber);font-family:var(--mono);font-weight:600;font-size:13px;box-shadow:0 0 16px -4px var(--amber)
 }
 .editbar .etxt{font-size:12.5px;color:var(--muted)}
 .edithint{font-size:12px;color:var(--muted);margin:0 0 10px}
@@ -376,7 +562,7 @@ html.cur-on.busy, html.cur-on.busy *{cursor:progress}
 }
 .btn-portal::before{
   content:'';position:absolute;inset:-160%;z-index:-2;
-  background:conic-gradient(from 0deg,#22D3EE,#A855F7,#F59E0B,#34D399,#22D3EE);
+  background:conic-gradient(from 0deg,var(--cyan),var(--brand),var(--amber),var(--ok),var(--cyan));
   animation:orbit 4.5s linear infinite
 }
 .btn-portal::after{
@@ -384,10 +570,10 @@ html.cur-on.busy, html.cur-on.busy *{cursor:progress}
   background:var(--surface)
 }
 @keyframes orbit{to{transform:rotate(360deg)}}
-.btn-portal:hover{transform:translateY(-2px);box-shadow:0 14px 32px -12px rgba(168,85,247,.95)}
+.btn-portal:hover{transform:translateY(-2px);box-shadow:0 14px 32px -12px var(--glow-brand)}
 .btn-portal:active{transform:translateY(0)}
 .btn-portal .lbl{
-  background:linear-gradient(92deg,var(--brand2) 10%,#22D3EE 90%);
+  background:linear-gradient(92deg,var(--brand2) 10%,var(--cyan) 90%);
   -webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap
 }
 .btn-portal .dot{
@@ -395,9 +581,9 @@ html.cur-on.busy, html.cur-on.busy *{cursor:progress}
   animation:ping 1.9s ease-out infinite
 }
 @keyframes ping{
-  0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}
-  70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}
-  100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}
+  0%{box-shadow:0 0 0 0 var(--glow-ok)}
+  70%{box-shadow:0 0 0 9px transparent}
+  100%{box-shadow:0 0 0 0 transparent}
 }
 .btn-portal .arw{display:grid;place-items:center;color:var(--brand2);transition:transform .2s}
 .btn-portal .arw svg{width:14px;height:14px}
@@ -434,8 +620,8 @@ html.cur-on.busy, html.cur-on.busy *{cursor:progress}
 }
 .ddpop::before{
   content:'';position:absolute;left:-20%;top:-70px;width:140%;height:150px;pointer-events:none;
-  background:radial-gradient(circle at 30% 60%,rgba(168,85,247,.30),transparent 60%),
-             radial-gradient(circle at 72% 45%,rgba(34,211,238,.22),transparent 60%);
+  background:radial-gradient(circle at 30% 60%,var(--aurora-a),transparent 60%),
+             radial-gradient(circle at 72% 45%,var(--aurora-b),transparent 60%);
   filter:blur(30px)
 }
 .ddfield.open .ddpop{display:block;animation:ddin .2s cubic-bezier(.2,.9,.3,1.2)}
@@ -461,11 +647,11 @@ html.cur-on.busy, html.cur-on.busy *{cursor:progress}
 .ddm b{display:block;font-size:13px;font-weight:500}
 .ddm em{display:block;font-style:normal;font-family:var(--mono);font-size:10px;color:var(--faint)}
 .ddm.on{
-  border-color:transparent;color:#fff;
-  background:linear-gradient(125deg,#7C3AED,#A855F7 55%,#22D3EE);
-  box-shadow:0 6px 16px -8px rgba(139,92,246,1)
+  border-color:transparent;color:var(--on-brand);
+  background:var(--grad);
+  box-shadow:0 6px 16px -8px var(--glow-brand)
 }
-.ddm.on em{color:rgba(255,255,255,.82)}
+.ddm.on em{color:color-mix(in srgb,var(--on-brand) 82%,transparent)}
 .ddm.now{border-color:var(--brand2)}
 
 .ddfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);position:relative}
@@ -480,14 +666,15 @@ html.cur-on.busy, html.cur-on.busy *{cursor:progress}
   background:transparent;border:none;color:var(--muted);border-radius:99px;padding:4px 11px;
   font-size:11.5px;font-family:var(--mono);cursor:pointer;transition:.15s;white-space:nowrap
 }
-.ddseg button.on{background:var(--brand);color:#fff}
+.ddseg button.on{background:var(--brand);color:var(--on-brand)}
 .ddtype{background:none;border:none;color:var(--muted);font-size:11.5px;cursor:pointer;text-decoration:underline;padding:4px 2px}
 .ddtype:hover{color:var(--brand)}
 
 /* === css/11-settings.css === */
 /* ---------- settings ---------- */
 .gsgrid{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:14px;align-items:start}
-.chk{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.chk{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--muted);cursor:pointer;margin-bottom:10px}
+.chk.last{margin-bottom:16px}
 .cfghead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px}
 .cfghead h3{margin:0 0 2px}
 .withbtn{display:flex;gap:7px}
@@ -509,8 +696,8 @@ html.cur-on.busy, html.cur-on.busy *{cursor:progress}
 .stepitem{display:flex;align-items:center;gap:11px;background:var(--surface);padding:10px 14px;font-size:13px;color:var(--muted)}
 .stepitem .dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line2);flex:none;display:grid;place-items:center;font-size:10px}
 .stepitem.run{color:var(--text)} .stepitem.run .dot{border-color:var(--brand);border-right-color:transparent;animation:spin .8s linear infinite}
-.stepitem.ok{color:var(--text)} .stepitem.ok .dot{background:var(--ok);border-color:var(--ok);color:#06281C}
-.stepitem.fail{color:var(--warn)} .stepitem.fail .dot{background:var(--warn);border-color:var(--warn);color:#fff}
+.stepitem.ok{color:var(--text)} .stepitem.ok .dot{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
+.stepitem.fail{color:var(--warn)} .stepitem.fail .dot{background:var(--warn);border-color:var(--warn);color:var(--on-brand)}
 .stepitem .t{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--faint)}
 @keyframes spin{to{transform:rotate(360deg)}}
 
@@ -520,7 +707,7 @@ html.cur-on.busy, html.cur-on.busy *{cursor:progress}
 .gslog div.err{color:var(--warn)}
 .gslog div.ok{color:var(--ok)}
 
-details.code{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+details.code{margin-top:16px;background:var(--glass);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 details.code summary{padding:14px 18px;cursor:pointer;font-size:13.5px;font-weight:500;list-style:none}
 details.code summary::-webkit-details-marker{display:none}
 details.code summary::before{content:'▸ ';color:var(--brand)}
@@ -537,56 +724,54 @@ details.code pre{
 /* ---------- cloud button ---------- */
 .btn-cloud{
   position:relative;border:none;border-radius:99px;padding:10px 22px 10px 12px;cursor:pointer;
-  color:#fff;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:10px;
-  background:linear-gradient(110deg,#6D28D9,#A855F7 38%,#22D3EE 68%,#A855F7 100%);
+  color:var(--on-brand);font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:10px;
+  background:linear-gradient(110deg,var(--brand),var(--pink) 30%,var(--cyan) 62%,var(--brand) 100%);
   background-size:260% 100%;animation:drift 7s linear infinite;
-  box-shadow:0 6px 20px -8px rgba(139,92,246,.95), inset 0 1px 0 rgba(255,255,255,.25);
+  box-shadow:0 6px 20px -8px var(--glow-brand), inset 0 1px 0 var(--glass-hi);
   overflow:hidden;isolation:isolate;transition:transform .16s, box-shadow .16s
 }
 @keyframes drift{to{background-position:260% 50%}}
 .btn-cloud::after{
   content:'';position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(100deg,transparent 34%,rgba(255,255,255,.42) 50%,transparent 66%);
+  background:linear-gradient(100deg,transparent 34%,var(--sheen) 50%,transparent 66%);
   transform:translateX(-130%);animation:shine 3.6s ease-in-out infinite
 }
 @keyframes shine{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
-.btn-cloud:hover{transform:translateY(-2px);box-shadow:0 12px 28px -8px rgba(139,92,246,1)}
+.btn-cloud:hover{transform:translateY(-2px);box-shadow:0 12px 28px -8px var(--glow-brand)}
 .btn-cloud:active{transform:translateY(0)}
 .btn-cloud:disabled{opacity:.55;cursor:not-allowed;animation-play-state:paused}
 .btn-cloud .orb{
   width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;
-  background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)
+  background:color-mix(in srgb,var(--on-brand) 20%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-brand) 30%,transparent)
 }
 .btn-cloud .orb svg{width:14px;height:14px;animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2px)}}
 
 /* ---------- modal ---------- */
 .modal{position:fixed;inset:0;z-index:150;display:none;place-items:center;padding:20px;
-  background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(9px)}
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(12px)}
 .modal.on{display:grid;animation:fade .2s ease}
-@keyframes fade{from{opacity:0}}
 .mcard{
-  position:relative;width:min(520px,100%);max-height:90vh;overflow:auto;
-  background:var(--surface);border:1px solid var(--line2);border-radius:22px;
-  padding:30px 30px 22px;text-align:center;box-shadow:0 40px 90px -40px rgba(0,0,0,.9);
-  animation:pop .28s cubic-bezier(.2,.9,.3,1.3)
+  position:relative;width:min(540px,100%);max-height:90vh;overflow:auto;
+  background:var(--glass-strong);border:1px solid var(--line2);border-radius:26px;
+  padding:30px 30px 22px;text-align:center;box-shadow:var(--shadow-lg),0 0 70px -30px var(--glow-brand);
+  animation:pop .35s var(--spring)
 }
 @keyframes pop{from{opacity:0;transform:translateY(16px) scale(.96)}}
 .aurora{
-  position:absolute;left:50%;top:-90px;width:420px;height:240px;transform:translateX(-50%);
-  background:radial-gradient(circle at 30% 50%,rgba(168,85,247,.42),transparent 62%),
-             radial-gradient(circle at 70% 40%,rgba(34,211,238,.34),transparent 62%);
+  position:absolute;left:50%;top:-90px;width:440px;height:250px;transform:translateX(-50%);
+  background:radial-gradient(circle at 30% 50%,var(--aurora-a),transparent 62%),
+             radial-gradient(circle at 70% 40%,var(--aurora-b),transparent 62%);
   filter:blur(38px);pointer-events:none;animation:sway 8s ease-in-out infinite
 }
 @keyframes sway{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-46%) translateY(14px)}}
-.mclose{position:absolute;right:16px;top:16px}
+.mclose{position:absolute;right:16px;top:16px;z-index:2}
 
 .ringwrap{position:relative;width:150px;height:150px;margin:6px auto 14px}
-.ring{width:150px;height:150px;transform:rotate(-90deg)}
+.ring{width:150px;height:150px;transform:rotate(-90deg);overflow:visible}
 .ring circle{fill:none;stroke-width:9;stroke-linecap:round}
 .rtrack{stroke:var(--surface2)}
-.rfill{stroke:url(#gGrad);stroke:var(--brand);stroke-dasharray:351.86;stroke-dashoffset:351.86;transition:stroke-dashoffset .45s cubic-bezier(.3,.9,.4,1),stroke .3s}
-.rfill.done{stroke:var(--ok)} .rfill.fail{stroke:var(--warn)}
+.rfill{stroke:var(--brand);stroke-dasharray:351.86;stroke-dashoffset:351.86;transition:stroke-dashoffset .45s cubic-bezier(.3,.9,.4,1),stroke .3s;filter:drop-shadow(0 0 6px var(--glow-brand))}
+.rfill.done{stroke:var(--ok);filter:drop-shadow(0 0 8px var(--glow-ok))} .rfill.fail{stroke:var(--warn)}
 .rcheck{fill:none;stroke:var(--ok);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;
   stroke-dasharray:70;stroke-dashoffset:70;transform:rotate(90deg);transform-origin:65px 65px}
 .rcheck.on{animation:draw .5s .1s ease forwards}
@@ -596,6 +781,37 @@ details.code pre{
 .rtext span{font-size:14px;color:var(--muted);margin-left:2px}
 .rtext em{display:block;font-style:normal;font-size:11.5px;color:var(--faint);font-family:var(--mono);margin-top:3px}
 .ringwrap.hide .rtext b,.ringwrap.hide .rtext span{display:none}
+
+/* ---------- Sync Shockwave · ตอนส่งขึ้นชีตสำเร็จ (สั่งจาก wowSynced ใน 21-wow.js) ---------- */
+.shock{position:absolute;inset:0;pointer-events:none}
+.shock i{
+  position:absolute;inset:6px;border-radius:50%;border:2px solid var(--ok);opacity:0;
+  box-shadow:0 0 24px var(--glow-ok),inset 0 0 18px var(--glow-ok)
+}
+.mcard.synced .shock i{animation:shock 1.6s var(--ease) forwards}
+.mcard.synced .shock i:nth-child(2){animation-delay:.18s;border-color:var(--cyan)}
+.mcard.synced .shock i:nth-child(3){animation-delay:.36s;border-color:var(--brand)}
+@keyframes shock{0%{opacity:.95;transform:scale(.9)}100%{opacity:0;transform:scale(3.4)}}
+.scanline{
+  position:absolute;left:0;right:0;top:0;height:90px;pointer-events:none;z-index:1;opacity:0;
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--cyan) 22%,transparent) 70%,var(--cyan) 98%,transparent);
+  mix-blend-mode:screen
+}
+[data-theme=light] .scanline{mix-blend-mode:multiply}
+.mcard.synced .scanline{animation:scan 1.3s .35s var(--ease) forwards}
+/* เลื่อนด้วย top เป็น % ของการ์ด จึงไม่ล้นจนการ์ดเกิดแถบเลื่อน */
+@keyframes scan{0%{opacity:0;top:0}15%{opacity:1}100%{opacity:0;top:calc(100% - 90px)}}
+.holo{
+  display:none;margin:0 auto 16px;width:max-content;max-width:100%;padding:8px 16px;border-radius:10px;
+  font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--ok);
+  border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);
+  background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--ok) 9%,transparent) 0 2px,transparent 2px 4px);
+  box-shadow:0 0 22px -6px var(--glow-ok),inset 0 0 14px -6px var(--glow-ok);text-shadow:0 0 8px var(--glow-ok)
+}
+.holo.on{display:block;animation:holo 1.1s .7s steps(1) both,hologlow 3s 1.8s ease-in-out infinite}
+@keyframes holo{0%{opacity:0}10%{opacity:1}14%{opacity:.2}20%{opacity:1}26%{opacity:.4}32%,100%{opacity:1}}
+@keyframes hologlow{50%{box-shadow:0 0 34px -4px var(--glow-ok),inset 0 0 18px -4px var(--glow-ok)}}
+.holo b{font-weight:600;color:var(--text)}
 
 .mcard h3{margin:0 0 4px;font-size:17px;font-weight:600}
 .mcard>p{margin:0 0 18px;font-size:13px;color:var(--muted);min-height:20px}
@@ -618,9 +834,9 @@ details.code pre{
 }
 .mlog.busy summary .live{display:inline-block}
 @keyframes ping2{
-  0%{box-shadow:0 0 0 0 rgba(139,92,246,.6)}
-  70%{box-shadow:0 0 0 7px rgba(139,92,246,0)}
-  100%{box-shadow:0 0 0 0 rgba(139,92,246,0)}
+  0%{box-shadow:0 0 0 0 var(--glow-brand)}
+  70%{box-shadow:0 0 0 7px transparent}
+  100%{box-shadow:0 0 0 0 transparent}
 }
 .gslog div:last-child{color:var(--text)}
 .mfoot{display:flex;gap:9px;justify-content:center;margin-top:18px}
@@ -629,41 +845,142 @@ details.code pre{
 /* === css/13-bars.css === */
 /* ---------- export bar ---------- */
 .exportbar{
-  position:fixed;left:0;right:0;bottom:0;z-index:50;background:color-mix(in srgb,var(--bg) 92%,transparent);
-  backdrop-filter:blur(10px);border-top:1px solid var(--line);display:none
+  position:fixed;left:50%;bottom:16px;z-index:50;transform:translateX(-50%);width:min(1100px,calc(100% - 32px));
+  background:var(--glass-strong);backdrop-filter:blur(16px) saturate(1.4);
+  border:1px solid var(--glass-line);border-radius:18px;box-shadow:var(--shadow-lg),0 0 40px -18px var(--glow-brand);display:none
 }
-.exportbar.on{display:block}
+.exportbar.on{display:block;animation:dockin .5s var(--spring)}
+@keyframes dockin{from{opacity:0;transform:translate(-50%,24px)}}
 .exportbar.hidden{display:none}
-.exportbar .in{max-width:1440px;margin:0 auto;padding:12px 22px;display:flex;gap:11px;align-items:center;flex-wrap:wrap}
+.exportbar .in{padding:10px 12px 10px 20px;display:flex;gap:11px;align-items:center;flex-wrap:wrap}
 .exportbar .sum{font-size:12.5px;color:var(--muted)}
 .exportbar .sum b{color:var(--text);font-family:var(--mono);font-weight:500}
 
 /* ---------- toast ---------- */
-.toasts{position:fixed;right:20px;bottom:88px;z-index:120;display:flex;flex-direction:column;gap:9px}
+.toasts{position:fixed;right:20px;bottom:96px;z-index:220;display:flex;flex-direction:column;gap:9px;align-items:flex-end}
 .toast{
-  background:var(--surface);border:1px solid var(--line2);border-left:3px solid var(--brand);
-  border-radius:9px;padding:11px 16px;font-size:13px;box-shadow:var(--shadow);max-width:340px;
-  animation:tin .22s ease
+  position:relative;display:flex;align-items:center;gap:11px;overflow:hidden;
+  background:var(--glass-strong);backdrop-filter:blur(14px);border:1px solid var(--line2);
+  border-radius:12px;padding:11px 16px 13px 12px;font-size:13px;box-shadow:var(--shadow-lg);max-width:380px;
+  animation:tin .4s var(--spring);--tone:var(--brand);transition:opacity .3s,transform .3s
 }
-.toast.ok{border-left-color:var(--ok)} .toast.err{border-left-color:var(--warn)}
-@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.toast.ok{--tone:var(--ok)} .toast.err{--tone:var(--warn)}
+.toast .ti{
+  width:24px;height:24px;border-radius:8px;flex:none;display:grid;place-items:center;font-size:12px;font-weight:600;
+  color:var(--tone);background:color-mix(in srgb,var(--tone) 16%,transparent);box-shadow:0 0 14px -4px var(--tone)
+}
+.toast .tt{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--tone);transform-origin:left;animation:ttime 3.6s linear forwards}
+@keyframes ttime{to{transform:scaleX(0)}}
+.toast.out{opacity:0;transform:translateX(16px)}
+@keyframes tin{from{opacity:0;transform:translateX(24px) scale(.96)}}
 
-.pbar{height:3px;background:var(--surface2);border-radius:2px;overflow:hidden;margin-top:12px}
-.pbar i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+.pbar{height:4px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-top:12px}
+.pbar i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s var(--ease);box-shadow:0 0 12px var(--glow-brand)}
 
 footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--faint)}
 footer code{font-family:var(--mono)}
+footer kbd{margin:0 2px}
 
 @media (max-width:960px){
   .import{grid-template-columns:1fr;gap:18px}
   .wirebox{display:none}
   .steps{display:none}
+  .kbdbtn .lbl{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* === css/14-wow.css === */
+/* ---------- ฉากหลังออโรรา ----------
+   วาดด้วย CSS ล้วน ไม่มี JS · เคลื่อนไหวเฉพาะตอนเปิดสวิตช์เอฟเฟกต์ (html.cur-on)
+   ไม่ใช้ backdrop-filter บนการ์ดทุกใบเพื่อไม่ให้หน้าหนักตอนเลื่อนตาราง */
+.bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bgfx i{position:absolute;border-radius:50%;filter:blur(80px);will-change:transform}
+.bgfx i:nth-child(1){width:52vw;height:52vw;left:-12vw;top:-18vw;background:var(--aurora-a);animation:drift1 26s ease-in-out infinite alternate}
+.bgfx i:nth-child(2){width:44vw;height:44vw;right:-14vw;top:8vh;background:var(--aurora-b);animation:drift2 32s ease-in-out infinite alternate}
+.bgfx i:nth-child(3){width:38vw;height:38vw;left:28vw;bottom:-22vw;background:var(--aurora-c);animation:drift3 38s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(14vw,10vh) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-12vw,18vh) scale(.9)}}
+@keyframes drift3{to{transform:translate(-10vw,-14vh) scale(1.2)}}
+html:not(.cur-on) .bgfx i{animation:none}
+/* กริดเส้นบาง ๆ จางหายที่ขอบล่าง */
+.bgfx b{
+  position:absolute;inset:0;
+  background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%);
+          mask:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%)
+}
+.topbar,.exportbar,.editbar,.modal,.drawer,.scrim,.toasts,.dragveil,.cmdk{isolation:isolate}
+
+/* ---------- สลับธีมแบบวงกลมกระจาย (View Transitions API) ---------- */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){clip-path:circle(0 at var(--tx,50%) var(--ty,0));animation:reveal .7s var(--ease) forwards}
+@keyframes reveal{to{clip-path:circle(var(--tr,150vmax) at var(--tx,50%) var(--ty,0))}}
+
+/* ---------- คลื่นพลังงานตอนรวมข้อมูลเสร็จ ---------- */
+.burst{
+  position:fixed;z-index:140;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;pointer-events:none;
+  border:2px solid var(--cyan);box-shadow:0 0 30px var(--glow-cyan),inset 0 0 20px var(--glow-brand);
+  animation:burst .9s var(--ease) forwards
+}
+.burst.b2{border-color:var(--brand);animation-delay:.12s;opacity:0}
+@keyframes burst{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(28)}}
+
+/* === css/15-palette.css === */
+/* ---------- command palette และหน้าต่างคีย์ลัด ---------- */
+.cmdk{
+  position:fixed;inset:0;z-index:240;display:none;justify-content:center;align-items:flex-start;padding:12vh 16px 16px;
+  background:var(--scrim);backdrop-filter:blur(6px)
+}
+.cmdk.on{display:flex;animation:fade .15s ease}
+.cmdbox{
+  position:relative;width:min(620px,100%);max-height:70vh;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--glass-strong);backdrop-filter:blur(22px) saturate(1.4);
+  border:1px solid var(--line2);border-radius:18px;box-shadow:var(--shadow-lg),0 0 80px -30px var(--glow-brand);
+  animation:cmdin .28s var(--spring)
+}
+@keyframes cmdin{from{opacity:0;transform:translateY(-10px) scale(.97)}}
+.cmdbox::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:var(--grad)}
+.cmdin{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.cmdin svg{width:18px;height:18px;color:var(--brand2);flex:none}
+.cmdin input[type=text]{
+  flex:1;width:auto;border:none;background:transparent;padding:4px 0;font-size:16px;
+  font-family:'IBM Plex Sans Thai',system-ui,sans-serif;box-shadow:none
+}
+.cmdin input[type=text]:focus{box-shadow:none}
+.cmdlist{overflow:auto;padding:8px}
+.cmdgrp{padding:10px 10px 4px;font-size:11px;letter-spacing:.06em;color:var(--faint);text-transform:uppercase}
+.cmd{
+  display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:none;border-radius:11px;
+  background:transparent;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer
+}
+.cmd .ci{
+  width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;font-size:14px;
+  background:var(--surface2);border:1px solid var(--line);color:var(--brand2)
+}
+.cmd .cl{flex:1;min-width:0}
+.cmd .cl small{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmd mark{background:none;color:var(--cyan);font-weight:600}
+.cmd.on{background:var(--grad-soft);box-shadow:inset 0 1px 0 var(--glass-hi)}
+.cmd.on .ci{background:var(--grad);color:var(--on-brand);border-color:transparent;box-shadow:0 0 16px -4px var(--glow-brand)}
+.cmd:disabled{opacity:.4;cursor:not-allowed}
+.cmd kbd{flex:none}
+.cmdnone{padding:28px;text-align:center;color:var(--muted);font-size:13px}
+.cmdfoot{display:flex;gap:16px;align-items:center;padding:10px 18px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.cmdfoot kbd{margin-right:3px}
+
+.keysbox header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 6px}
+.keysbox header h3{margin:0;font-size:16px;font-weight:600}
+.keylist{margin:0;padding:6px 20px 20px;display:grid;grid-template-columns:auto 1fr;gap:10px 18px;align-items:center;overflow:auto}
+.keylist dt{display:flex;gap:4px;justify-content:flex-end}
+.keylist dd{margin:0;font-size:13px;color:var(--muted)}
 
 </style>
 </head>
 <body>
+
+<!-- ฉากหลังออโรรา + กริด · ตกแต่งล้วน ไม่รับเมาส์ -->
+<div class="bgfx" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
 
 <div class="topbar">
   <div class="in">
@@ -671,10 +988,10 @@ footer code{font-family:var(--mono)}
       <svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
         <rect x="1" y="1" width="30" height="30" rx="8" stroke="var(--brand)" stroke-width="1.5"/>
         <path d="M9 10h5M9 16h5M9 22h5M14 10c5 0 4 6 9 6M14 16h9M14 22c5 0 4-6 9-6" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round"/>
-        <circle cx="23" cy="16" r="2.6" fill="var(--brand)"/>
+        <circle class="mk-core" cx="23" cy="16" r="2.6" fill="var(--cyan)"/>
       </svg>
       <div>
-        <h1>ระบบสร้างข้อมูล Asset Hub</h1>
+        <h1>ระบบสร้างข้อมูล <b>Asset Hub</b></h1>
         <small>รวม HUB1 · HUB2 · HR เป็นตาราง Data ชุดเดียว</small>
       </div>
     </div>
@@ -684,7 +1001,14 @@ footer code{font-family:var(--mono)}
       <div class="step" id="st3"><i>3</i>ตรวจและส่งออก</div>
     </div>
     <div class="grow"></div>
-    <button class="btn btn-g btn-s" id="resetTxt" style="margin-right:2px">ล้างข้อมูล</button>
+    <button class="kbdbtn" id="cmdBtn" type="button" title="ค้นหาคำสั่ง">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="lbl">ค้นหาคำสั่ง</span><kbd>Ctrl K</kbd>
+    </button>
+    <button class="iconbtn" id="keysBtn" title="คีย์ลัดทั้งหมด (?)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
+    </button>
+    <button class="btn btn-g btn-s" id="resetTxt">ล้างข้อมูล</button>
     <button class="iconbtn" id="reset" title="ล้างข้อมูล · ไม่กระทบค่าตั้งค่า">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>
     </button>
@@ -733,10 +1057,13 @@ footer code{font-family:var(--mono)}
         <path class="wire" id="w1" d="M0,32 C40,32 40,100 80,100"/>
         <path class="wire" id="w2" d="M0,100 L80,100"/>
         <path class="wire" id="w3" d="M0,168 C40,168 40,100 80,100"/>
+        <path class="beam" id="w1b" d="M0,32 C40,32 40,100 80,100"/>
+        <path class="beam" id="w2b" d="M0,100 L80,100"/>
+        <path class="beam" id="w3b" d="M0,168 C40,168 40,100 80,100"/>
       </svg>
     </div>
 
-    <div class="panel">
+    <div class="panel mergecore" id="mergeCore">
       <h3>รวมข้อมูล</h3>
       <p class="sub">ต่อ HUB2 และ HR เข้ากับ HUB1 ด้วย ASS.NO. และ Pers.No.</p>
       <div class="field ddfield">
@@ -775,14 +1102,15 @@ footer code{font-family:var(--mono)}
           </div>
         </div>
       </div>
-      <button class="btn btn-p" id="run" style="width:100%;justify-content:center" disabled>รวมข้อมูล</button>
+      <button class="btn btn-p btn-wide" id="run" disabled>รวมข้อมูล</button>
       <div class="pbar"><i id="pb"></i></div>
       <div class="log" id="log"></div>
     </div>
   </div>
 
   <div class="ws" id="ws">
-    <div class="tabs">
+    <div class="tabs" id="tabs">
+      <i class="tabink" id="tabInk"></i>
       <button class="tab on" data-view="dash">แดชบอร์ด</button>
       <button class="tab" data-view="table">ตารางข้อมูล<span id="tabCount"></span></button>
       <button class="tab" data-view="pivot">สรุปตามกลุ่ม</button>
@@ -820,7 +1148,11 @@ footer code{font-family:var(--mono)}
     <!-- table -->
     <div class="view" id="v-table">
       <div class="bar">
-        <input type="text" id="q" placeholder="ค้นหา เลขสินทรัพย์ · คำอธิบาย · ชื่อพนักงาน · ศูนย์ต้นทุน  (กด / เพื่อโฟกัส)">
+        <label class="search">
+          <input type="text" id="q" placeholder="ค้นหา เลขสินทรัพย์ · คำอธิบาย · ชื่อพนักงาน · ศูนย์ต้นทุน">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <kbd>/</kbd>
+        </label>
         <select id="fStatus"><option value="">ทุกสถานะ</option></select>
         <select id="fClass"><option value="">ทุกคลาส</option></select>
         <select id="fCc"><option value="">ทุกศูนย์ต้นทุน</option></select>
@@ -862,7 +1194,7 @@ footer code{font-family:var(--mono)}
         <button class="btn btn-g" id="pCsv">ส่งออกสรุปเป็น CSV</button>
         <button class="btn btn-g" id="pXlsx">ส่งออกสรุปเป็น Excel</button>
       </div>
-      <div class="vt" style="height:min(62vh,600px)">
+      <div class="vt">
         <div class="vhead" id="phead" style="grid-template-columns:minmax(240px,1.6fr) 120px 1fr 1fr 1fr 90px"></div>
         <div id="pbody"></div>
       </div>
@@ -925,15 +1257,15 @@ footer code{font-family:var(--mono)}
               <option value="chunk">ทีละก้อน · ช้ากว่าแต่เห็นความคืบหน้าละเอียด</option>
             </select>
           </div>
-          <label class="chk" style="margin-bottom:10px">
+          <label class="chk">
             <input type="checkbox" id="fxOn" checked>
             เอฟเฟกต์เคอร์เซอร์ · ตัวชี้นีออน สปอตไลต์ เส้นเล็ง และป้ายพิกัดเซลล์
           </label>
-          <label class="chk" style="margin-bottom:16px">
+          <label class="chk last">
             <input type="checkbox" id="gsNoCors">
             ส่งแบบไม่รอผลตอบกลับ · ใช้เมื่อเจอ Failed to fetch
           </label>
-          <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <div class="row-gap">
             <button class="btn btn-g" id="gsTest">ทดสอบการเชื่อมต่อ</button>
             <button class="btn btn-g" id="cfgLinkBtn">สร้างลิงก์ตั้งค่าให้เพื่อน</button>
             <button class="btn btn-g" id="cfgCopy">คัดลอกค่าตั้งค่า</button>
@@ -958,7 +1290,7 @@ footer code{font-family:var(--mono)}
             <li>กด Authorize access อนุญาตสิทธิ์ · ถ้าเจอหน้าเตือน ให้กด Advanced → Go to … (unsafe)</li>
             <li>คัดลอก Web app URL ที่ลงท้าย <code>/exec</code> มากรอกช่องด้านซ้าย พร้อมรหัสลับเดียวกัน</li>
           </ol>
-          <p class="sub" style="margin:14px 0 0">แก้โค้ดครั้งใด ต้อง Deploy → Manage deployments → Version = <b>New version</b> ไม่งั้น URL เดิมจะยังรันโค้ดชุดเก่า</p>
+          <p class="sub tight">แก้โค้ดครั้งใด ต้อง Deploy → Manage deployments → Version = <b>New version</b> ไม่งั้น URL เดิมจะยังรันโค้ดชุดเก่า</p>
         </div>
       </div>
 
@@ -974,7 +1306,7 @@ footer code{font-family:var(--mono)}
   </div>
 
   <footer>
-    ประมวลผลในเครื่องทั้งหมด ไม่มีการส่งข้อมูลออกนอกเบราว์เซอร์ · ตารางอ้างอิงชื่อ ศ.ต้นทุน สถานะ และหมวดสินทรัพย์ ฝังอยู่ในไฟล์นี้ แก้ได้ที่ตัวแปร <code>MASTERS</code>
+    กด <kbd>Ctrl</kbd><kbd>K</kbd> เพื่อค้นหาคำสั่ง · <kbd>?</kbd> ดูคีย์ลัดทั้งหมด · ประมวลผลในเครื่องทั้งหมด ไม่มีการส่งข้อมูลออกนอกเบราว์เซอร์ · ตารางอ้างอิงชื่อ ศ.ต้นทุน สถานะ และหมวดสินทรัพย์ ฝังอยู่ในไฟล์นี้ แก้ได้ที่ตัวแปร <code>MASTERS</code>
   </footer>
 </div>
 
@@ -998,9 +1330,11 @@ footer code{font-family:var(--mono)}
 <div class="modal" id="gsModal" aria-hidden="true">
   <div class="mcard">
     <div class="aurora"></div>
+    <div class="scanline"></div>
     <button class="iconbtn mclose" id="mClose">✕</button>
 
     <div class="ringwrap">
+      <span class="shock"><i></i><i></i><i></i></span>
       <svg class="ring" viewBox="0 0 130 130">
         <circle class="rtrack" cx="65" cy="65" r="56"/>
         <circle class="rfill" id="rFill" cx="65" cy="65" r="56"/>
@@ -1014,6 +1348,7 @@ footer code{font-family:var(--mono)}
 
     <h3 id="mStage">กำลังเตรียมข้อมูล</h3>
     <p id="mSub">—</p>
+    <div class="holo" id="mHolo"></div>
 
     <div class="segs" id="mSegs"></div>
 
@@ -1049,7 +1384,7 @@ footer code{font-family:var(--mono)}
 
 <div class="dragveil" id="veil">
   <div class="box">
-    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto;display:block">
+    <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5-5 5 5"/><path d="M12 5v13"/>
     </svg>
     <h2>วางไฟล์ได้เลย</h2>
@@ -1071,7 +1406,7 @@ footer code{font-family:var(--mono)}
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true">
   <header>
-    <div style="flex:1">
+    <div>
       <h3 id="dTitle">รายละเอียด</h3>
       <p id="dSub"></p>
     </div>
@@ -1083,6 +1418,32 @@ footer code{font-family:var(--mono)}
 <div class="cursorglow" id="cursorglow"></div>
 <div class="cellchip" id="cellchip"></div>
 <div class="toasts" id="toasts"></div>
+
+<!-- command palette · src/22-palette.js -->
+<div class="cmdk" id="cmdk" aria-hidden="true">
+  <div class="cmdbox" role="dialog" aria-modal="true" aria-label="ค้นหาคำสั่ง">
+    <div class="cmdin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" id="cmdQ" placeholder="พิมพ์คำสั่ง เช่น ส่ง, Excel, ธีม, คุณภาพ …" autocomplete="off" spellcheck="false" aria-controls="cmdList">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="cmdlist" id="cmdList" role="listbox"></div>
+    <div class="cmdfoot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> เลือก</span>
+      <span><kbd>Enter</kbd> ทำทันที</span>
+      <span class="grow"></span>
+      <span><kbd>Ctrl</kbd><kbd>K</kbd> เปิด/ปิด</span>
+    </div>
+  </div>
+</div>
+
+<!-- คีย์ลัดทั้งหมด · กด ? -->
+<div class="cmdk" id="keys" aria-hidden="true">
+  <div class="cmdbox keysbox" role="dialog" aria-modal="true" aria-label="คีย์ลัด">
+    <header><h3>คีย์ลัด</h3><button class="iconbtn" id="keysClose" title="ปิด">✕</button></header>
+    <dl class="keylist" id="keyList"></dl>
+  </div>
+</div>
 <input type="file" id="filePicker" style="display:none" multiple accept=".xls,.xlsx,.txt,.csv">
 
 
@@ -1368,9 +1729,11 @@ const yearOf = d => { const m = /(\d{4})\s*$/.exec(String(d||'')); return m ? m[
 function toast(msg, cls){
   const el = document.createElement('div');
   el.className = 'toast' + (cls ? ' ' + cls : '');
-  el.textContent = msg;
+  const ico = cls === 'ok' ? '✓' : cls === 'err' ? '!' : 'i';
+  el.innerHTML = `<span class="ti">${ico}</span><span></span><i class="tt"></i>`;
+  el.children[1].textContent = msg;
   $('#toasts').appendChild(el);
-  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; }, 3600);
+  setTimeout(() => el.classList.add('out'), 3600);
   setTimeout(() => el.remove(), 4000);
 }
 function log(msg, err){ const el = $('#log'); el.className = 'log' + (err ? ' err' : ''); el.textContent = msg || ''; }
@@ -1517,7 +1880,10 @@ function setPort(kind, file, count, err){
   el.querySelector('[data-cnt]').innerHTML = count
     ? `<b>${fmtInt(count)}</b><s>${file ? kb(file.size) : ''}</s>` : '';
   $(WIRE[kind]).classList.toggle('live', !!count && !err);
+  const beam = $(WIRE[kind] + 'b');
+  if (beam) beam.classList.toggle('live', !!count && !err);
   const ready = store.hub1 && store.hub2 && store.hr;
+  $('#mergeCore').classList.toggle('ready', !!ready);
   $('#run').disabled = !ready;
   $('#st1').classList.toggle('done', !!ready);
   $('#st2').classList.toggle('on', !!ready);
@@ -1603,22 +1969,32 @@ function agg(rows, col){
 
 /* === src/08-dashboard.js === */
 /* ---------- dashboard ---------- */
-const PIE = ['#8B5CF6','#34D399','#F59E0B','#38BDF8','#FB7185','#A78BFA','#22D3EE','#FBBF24','#F472B6','#4ADE80'];
+/* ชุดสีกราฟอ่านจากตัวแปร --c1..--c10 ใน css/01-tokens.css · เปลี่ยนตามธีมมืด/สว่างเอง */
+const pieColors = () => {
+  const cs = getComputedStyle(document.documentElement);
+  return Array.from({length:10}, (_,i) => cs.getPropertyValue('--c'+(i+1)).trim() || 'currentColor');
+};
 
 function renderDash(){
   const rows = view;
+  const PIE = pieColors();
   let sa=0, sd=0, sb=0, owned=0;
   for (const r of rows){ sa+=r[9]; sd+=r[10]; sb+=r[11]; if (r[13]) owned++; }
   const depRate = sa ? Math.abs(sd)/sa*100 : 0;
 
+  const prev = typeof kpiSnapshot === 'function' ? kpiSnapshot() : null;
   $('#kpis').innerHTML = [
-    ['','รายการสินทรัพย์', fmtInt(rows.length), rows.length !== merged.length ? `กรองจากทั้งหมด ${fmtInt(merged.length)}` : 'ทุกรายการ'],
-    ['info','มูลค่าการได้มา', fmtShort(sa), fmtMoney(sa)+' บาท'],
-    ['amber','ค่าเสื่อมสะสม', fmtShort(sd), 'คิดเป็น '+depRate.toFixed(1)+'% ของมูลค่าการได้มา'],
-    ['ok','มูลค่าตามบัญชี', fmtShort(sb), fmtMoney(sb)+' บาท'],
-    ['','ระบุผู้ครอบครอง', fmtInt(owned), rows.length ? (owned/rows.length*100).toFixed(1)+'% ของรายการ' : '—'],
-    ['','ศูนย์ต้นทุนที่เกี่ยวข้อง', fmtInt(agg(rows,1).size), 'หน่วยงานที่มีสินทรัพย์'],
-  ].map(([c,k,v,d]) => `<div class="kpi ${c}"><div class="k">${k}</div><div class="v ${String(v).length>10?'sm':''}">${v}</div><div class="d">${esc(d)}</div></div>`).join('');
+    ['','รายการสินทรัพย์', rows.length, 'int', rows.length !== merged.length ? `กรองจากทั้งหมด ${fmtInt(merged.length)}` : 'ทุกรายการ'],
+    ['info','มูลค่าการได้มา', sa, 'short', fmtMoney(sa)+' บาท'],
+    ['amber','ค่าเสื่อมสะสม', sd, 'short', 'คิดเป็น '+depRate.toFixed(1)+'% ของมูลค่าการได้มา'],
+    ['ok','มูลค่าตามบัญชี', sb, 'short', fmtMoney(sb)+' บาท'],
+    ['','ระบุผู้ครอบครอง', owned, 'int', rows.length ? (owned/rows.length*100).toFixed(1)+'% ของรายการ' : '—'],
+    ['','ศูนย์ต้นทุนที่เกี่ยวข้อง', agg(rows,1).size, 'int', 'หน่วยงานที่มีสินทรัพย์'],
+  ].map(([c,k,n,f,d]) => {
+    const v = f === 'int' ? fmtInt(n) : fmtShort(n);
+    // data-n / data-f ให้ 21-wow.js นับตัวเลขไหลจากค่าเดิมไปค่าใหม่
+    return `<div class="kpi ${c}"><div class="k">${k}</div><div class="v ${v.length>10?'sm':''}" data-n="${n}" data-f="${f}">${v}</div><div class="d">${esc(d)}</div></div>`;
+  }).join('');
 
   // donut ตามสถานะ
   const st = [...agg(rows,19).entries()].sort((a,b)=>b[1][0]-a[1][0]).slice(0,8);
@@ -1636,6 +2012,8 @@ function renderDash(){
     <text x="70" y="83" text-anchor="middle" font-size="10" fill="var(--muted)">รายการ</text></svg>`;
   $('#donutLegend').innerHTML = st.map(([k,v],i) =>
     `<div class="lg"><i style="background:${PIE[i%PIE.length]}"></i><span>${esc(k)}</span><b>${fmtInt(v[0])}</b></div>`).join('');
+
+  if (typeof kpiTween === 'function') kpiTween(prev);
 
   bars('#topClass', agg(rows,21), 3, v => fmtShort(v));
   bars('#topCc', agg(rows,2), 3, v => fmtShort(v));
@@ -1786,7 +2164,7 @@ function openDrawer(r, el){
   $('#dSub').textContent = r[17] + ' · ' + (r[19] || 'ไม่มีสถานะ');
   $('#dBody').innerHTML = COLS.map((c,j) => {
     const v = NUM.has(j) ? (typeof r[j]==='number'?fmtMoney(r[j]):'') : r[j];
-    return `<div class="dl"><dt>${esc(c.trim())}</dt><dd class="${NUM.has(j)||CODE.has(j)?'mono':''}">${esc(v)||'<span style="color:var(--faint)">—</span>'}</dd></div>`;
+    return `<div class="dl"><dt>${esc(c.trim())}</dt><dd class="${NUM.has(j)||CODE.has(j)?'mono':''}">${esc(v)||'<span class="nil">—</span>'}</dd></div>`;
   }).join('');
   $('#drawer').classList.add('on'); $('#scrim').classList.add('on');
   $('#drawer').setAttribute('aria-hidden','false');
@@ -2008,7 +2386,7 @@ function stepCol(el, dir){
 const FULLW = W.reduce((a,b) => a+b, 0);
 function mountVT(host, rows){
   host.innerHTML =
-    `<div class="vt" style="height:min(46vh,400px)"><div class="vhead"></div><div class="vbody"></div></div>
+    `<div class="vt short"><div class="vhead"></div><div class="vbody"></div></div>
      <div class="tfoot"><span></span><span></span></div>`;
   const box = host.querySelector('.vt');
   const head = host.querySelector('.vhead');
@@ -2016,7 +2394,7 @@ function mountVT(host, rows){
   const t = W.map(w => w+'px').join(' ');
   head.style.gridTemplateColumns = t;
   head.style.minWidth = FULLW+'px';
-  head.innerHTML = COLS.map((c,i) => `<div class="h ${NUM.has(i)?'num':''} ${editMode&&DERIVED.has(i)?'locked':''}" style="cursor:default" title="${esc(c.trim())}">${esc(c.trim())}</div>`).join('');
+  head.innerHTML = COLS.map((c,i) => `<div class="h ${NUM.has(i)?'num':''} ${editMode&&DERIVED.has(i)?'locked':''} static" title="${esc(c.trim())}">${esc(c.trim())}</div>`).join('');
   box._rows = rows;
   body.style.height = (rows.length*ROW_H)+'px';
   body.style.minWidth = FULLW+'px';
@@ -2079,7 +2457,7 @@ function renderQA(){
     <div class="issue">
       <div class="ihead">
         <div class="ic">!</div>
-        <div style="flex:1;min-width:230px">
+        <div class="itxt">
           <h4>${esc(x[0])} <span class="n">${fmtInt(x[2].length)} แถว</span></h4>
           <p>${esc(x[1])}</p>
         </div>
@@ -2481,8 +2859,9 @@ async function pushToSheet(){
   $('#gsLog').innerHTML = '';
   $('#mLogBox').open = true;
   $('#mLogBox').classList.add('busy');
-  $('#rFill').className = 'rfill';
+  $('#rFill').setAttribute('class', 'rfill');  // SVG: className อ่านอย่างเดียว
   $('#rCheck').classList.remove('on');
+  if (typeof wowSyncReset === 'function') wowSyncReset();
   document.querySelector('.ringwrap').classList.remove('hide');
   $('#mChunks').textContent = nChunks || 1;
   $('#mChunk').textContent = '0';
@@ -2506,7 +2885,7 @@ async function pushToSheet(){
   let fin = null;
   const finishOk = () => {
     setProg(1, blind ? 'ส่งครบแล้ว' : 'นำเข้าสำเร็จ');
-    $('#rFill').className = 'rfill done';
+    $('#rFill').setAttribute('class', 'rfill done');  // SVG: className อ่านอย่างเดียว
     setTimeout(() => {
       document.querySelector('.ringwrap').classList.add('hide');
       $('#rCheck').classList.add('on');
@@ -2521,6 +2900,7 @@ async function pushToSheet(){
     const hub = $('#gsHub').value.trim() || HUB_URL;
     if (/^https?:\/\//.test(hub)){ $('#mHub').href = hub; $('#mHub').style.display = ''; }
     toast('นำเข้า Google Sheet เสร็จแล้ว', 'ok');
+    if (typeof wowSynced === 'function') wowSynced(rows.length, (performance.now()-gsT0)/1000, blind);
   };
   try{
     if (blind) gsLog('โหมดส่งแบบไม่รอผลตอบกลับ · ยืนยันผลอัตโนมัติไม่ได้ ต้องเปิดชีตตรวจเอง');
@@ -2560,7 +2940,7 @@ async function pushToSheet(){
   }catch(e){
     const i = gsSteps.findIndex(x => x.s === 'run');
     if (i >= 0) stepState(i,'fail');
-    $('#rFill').className = 'rfill fail';
+    $('#rFill').setAttribute('class', 'rfill fail');  // SVG: className อ่านอย่างเดียว
     $('#mStage').textContent = gsAbort ? 'ยกเลิกแล้ว' : 'นำเข้าไม่สำเร็จ';
     const n = $('#gsToken').value.trim().length;
     $('#mSub').textContent = /รหัสลับ/.test(e.message)
@@ -2706,6 +3086,8 @@ const fxAllowed = () => {
   } catch(e){ return true; }
 };
 const GLOW_SEL = '.panel,.card,.kpi,.issue,.mcard,.port,.dzhero';
+const TILT_SEL = /\b(card|kpi|port)\b/;
+const TILT = 5;
 
 function fxReset(){
   if (fx.glowEl){ fx.glowEl.classList.remove('fx-on'); fx.glowEl = null; }
@@ -2755,7 +3137,7 @@ function fxFrame(){
   // สปอตไลต์บนการ์ด
   const g = el.closest(GLOW_SEL);
   if (g !== fx.glowEl){
-    if (fx.glowEl) fx.glowEl.classList.remove('fx-on');
+    if (fx.glowEl){ fx.glowEl.classList.remove('fx-on'); fx.glowEl.style.removeProperty('--rx'); fx.glowEl.style.removeProperty('--ry'); }
     fx.glowEl = g;
     if (g) g.classList.add('fx-on');
   }
@@ -2763,6 +3145,12 @@ function fxFrame(){
     const r = g.getBoundingClientRect();
     g.style.setProperty('--gx', (fx.x - r.left) + 'px');
     g.style.setProperty('--gy', (fx.y - r.top) + 'px');
+    // เอียงแบบ 3D เฉพาะการ์ดเล็ก ๆ · มุมสูงสุด TILT องศา
+    if (TILT_SEL.test(g.className)){
+      const nx = (fx.x - r.left) / r.width - .5, ny = (fx.y - r.top) / r.height - .5;
+      g.style.setProperty('--ry', (nx * TILT).toFixed(2) + 'deg');
+      g.style.setProperty('--rx', (-ny * TILT).toFixed(2) + 'deg');
+    }
   }
 
   // เส้นเล็งในตาราง
@@ -2810,7 +3198,8 @@ function fxMove(e){
 function spark(x, y){
   if (!fx.on) return;
   if (typeof Element === 'undefined' || !Element.prototype.animate) return;   // เบราว์เซอร์เก่าที่ไม่มี Web Animations
-  const colors = ['#A855F7','#22D3EE','#F59E0B','#34D399'];
+  const cs = getComputedStyle(document.documentElement);
+  const colors = ['--brand','--cyan','--amber','--ok'].map(v => cs.getPropertyValue(v).trim());
   for (let i=0;i<16;i++){
     const s = document.createElement('i');
     s.className = 'spark';
@@ -2893,6 +3282,7 @@ $('#run').addEventListener('click', async () => {
     setPb(1);
     log('');
     toast(`รวมข้อมูลเสร็จ ${fmtInt(merged.length)} แถว ใน ${((performance.now()-t0)/1000).toFixed(1)} วินาที`, 'ok');
+    if (typeof wowMerged === 'function') wowMerged();
     $('#ws').scrollIntoView({behavior:'smooth', block:'start'});
   }catch(e){
     log('รวมข้อมูลไม่สำเร็จ: ' + e.message, true);
@@ -2916,6 +3306,7 @@ $$('.tab').forEach(t => t.onclick = () => {
   $('#v-' + t.dataset.view).classList.add('on');
   $('#exportbar').classList.toggle('on', !['pivot','sheet'].includes(t.dataset.view));
   if (t.dataset.view === 'table') paint();
+  if (typeof moveInk === 'function') moveInk();
 });
 
 let tmr, cfgTmr;
@@ -3045,11 +3436,13 @@ document.addEventListener('click', e => {
 
 $('#dClose').onclick = closeDrawer;
 $('#scrim').onclick = closeDrawer;
-$('#theme').onclick = () => {
+function flipTheme(){
   const cur = document.documentElement.dataset.theme;
   document.documentElement.dataset.theme = cur === 'dark' ? 'light' : 'dark';
   if (merged.length) renderDash();
-};
+}
+// themeSwap ใน 21-wow.js ทำวงกลมกระจายจากปุ่ม · ถ้าไม่มีก็สลับเฉย ๆ
+$('#theme').onclick = e => typeof themeSwap === 'function' ? themeSwap(e, flipTheme) : flipTheme();
 const doReset = () => {
   if (merged.length && !confirm('ล้างไฟล์และผลลัพธ์ทั้งหมด?')) return;
   editMode = false; pending.clear(); updateEditBar();
@@ -3074,6 +3467,244 @@ document.addEventListener('keydown', e => {
     $('#q').focus();
   }
 });
+
+/* === src/21-wow.js === */
+/* ---------- ลูกเล่นภาพเคลื่อนไหว ----------
+   โมดูลเสริมทั้งหมด ถ้าลบไฟล์นี้ทิ้งแอปยังทำงานครบ เพราะจุดที่เรียกเช็ก typeof ก่อนเสมอ
+   ทุกอย่างเคารพสวิตช์เอฟเฟกต์ (fx.on) และการตั้งค่าลดการเคลื่อนไหวของเครื่อง */
+const motionOk = () => fx.on && fxAllowed();
+
+/* แถบไฮไลต์ใต้แท็บ · เลื่อนไปอยู่ใต้แท็บที่เลือก */
+function moveInk(){
+  const tabs = $('#tabs'), ink = $('#tabInk'), on = tabs.querySelector('.tab.on');
+  if (!on || !on.offsetWidth) return;
+  tabs.classList.add('inked');
+  ink.style.width = on.offsetWidth + 'px';
+  ink.style.transform = `translateX(${on.offsetLeft}px)`;
+}
+window.addEventListener('resize', () => requestAnimationFrame(moveInk));
+
+/* ตัวเลข KPI ไหลจากค่าเดิมไปค่าใหม่ทุกครั้งที่กรอง */
+let kpiRaf = 0;
+function kpiSnapshot(){ return $$('#kpis .v').map(el => +el.dataset.n || 0); }
+function kpiTween(prev){
+  cancelAnimationFrame(kpiRaf);
+  if (!motionOk()) return;
+  const els = $$('#kpis .v');
+  const first = !prev || prev.length !== els.length;
+  const from = els.map((el,i) => first ? 0 : prev[i]);
+  const to = els.map(el => +el.dataset.n || 0);
+  if (from.every((v,i) => v === to[i])) return;
+  const fmt = (el, n) => el.dataset.f === 'int' ? fmtInt(Math.round(n)) : fmtShort(n);
+  const t0 = performance.now(), dur = first ? 1100 : 520;
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(2, -10 * p);             // ease-out expo
+    els.forEach((el,i) => { el.textContent = fmt(el, from[i] + (to[i] - from[i]) * (p === 1 ? 1 : e)); });
+    if (p < 1) kpiRaf = requestAnimationFrame(step);
+  };
+  kpiRaf = requestAnimationFrame(step);
+}
+
+/* รวมข้อมูลเสร็จ · คลื่นพลังงานจากปุ่ม แล้วแดชบอร์ดเปิดตัว */
+function wowMerged(){
+  const dash = $('#v-dash');
+  requestAnimationFrame(moveInk);
+  if (!motionOk()) return;
+  dash.classList.add('intro');
+  setTimeout(() => dash.classList.remove('intro'), 2000);
+  const r = $('#run').getBoundingClientRect();
+  ['', ' b2'].forEach(c => {
+    const b = document.createElement('i');
+    b.className = 'burst' + c;
+    b.style.left = (r.left + r.width / 2) + 'px';
+    b.style.top = (r.top + r.height / 2) + 'px';
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), 1200);
+  });
+}
+
+/* สลับธีมแบบวงกลมกระจายออกจากปุ่ม */
+function themeSwap(e, flip){
+  if (!document.startViewTransition || !motionOk()) return flip();
+  const x = e && e.clientX ? e.clientX : innerWidth - 40;
+  const y = e && e.clientY ? e.clientY : 30;
+  const de = document.documentElement.style;
+  de.setProperty('--tx', x + 'px');
+  de.setProperty('--ty', y + 'px');
+  de.setProperty('--tr', Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 'px');
+  document.startViewTransition(flip);
+}
+
+/* ส่งขึ้นชีตสำเร็จ · Sync Shockwave: คลื่นวงแหวน + เส้นสแกน + ตราประทับโฮโลแกรม */
+function wowSyncReset(){
+  $('#gsModal .mcard').classList.remove('synced');
+  $('#mHolo').classList.remove('on');
+  $('#mHolo').innerHTML = '';
+}
+function wowSynced(rows, secs, blind){
+  const card = $('#gsModal .mcard');
+  wowSyncReset();
+  void card.offsetWidth;                            // รีสตาร์ตแอนิเมชันถ้าส่งซ้ำ
+  $('#mHolo').innerHTML = `${blind ? 'SENT' : 'SYNCED'} · <b>${fmtInt(rows)}</b> ROWS · <b>${secs.toFixed(1)}s</b>`;
+  $('#mHolo').classList.add('on');
+  if (motionOk()) card.classList.add('synced');
+}
+
+/* === src/22-palette.js === */
+/* ---------- command palette (Ctrl+K) และหน้าต่างคีย์ลัด (?) ----------
+   คำสั่งทุกตัวเรียกปุ่มหรือฟังก์ชันที่มีอยู่แล้ว ไม่มีตรรกะใหม่ของตัวเอง */
+const hasData = () => merged.length > 0;
+const press = sel => () => { const b = $(sel); if (b && !b.disabled) b.click(); };
+
+const CMDS = [
+  ['นำทาง','◎','แดชบอร์ด','ภาพรวม KPI และกราฟ','dashboard home ภาพรวม', hasData, () => goTab('dash'), '1'],
+  ['นำทาง','▦','ตารางข้อมูล','ดูและกรองทุกแถว','table data rows', hasData, () => goTab('table'), '2'],
+  ['นำทาง','∑','สรุปตามกลุ่ม','Pivot ตามสถานะ คลาส ศูนย์ต้นทุน','pivot group summary', hasData, () => goTab('pivot'), '3'],
+  ['นำทาง','!','คุณภาพข้อมูล','รายการที่จับคู่ไม่ครบ','quality issue qa ปัญหา', hasData, () => goTab('qa'), '4'],
+  ['นำทาง','⚙','ตั้งค่า Google Sheet','URL รหัสลับ ชื่อผู้นำเข้า','settings config sheet', hasData, () => goTab('sheet'), '5'],
+
+  ['ข้อมูล','⇪','นำเข้าไฟล์','เลือก HUB1 HUB2 HR','import upload file open', null, press('#dz')],
+  ['ข้อมูล','⚡','รวมข้อมูล','ต่อ HUB2 และ HR เข้ากับ HUB1','merge run join', () => !$('#run').disabled, press('#run')],
+  ['ข้อมูล','⌕','ค้นหาในตาราง','โฟกัสช่องค้นหา','search find filter', hasData, () => { goTab('table'); $('#q').focus(); }, '/'],
+  ['ข้อมูล','✕','ล้างตัวกรองทั้งหมด','กลับไปแสดงทุกแถว','clear filter reset', hasData, () => {
+    $('#q').value = ''; ['#fStatus','#fClass','#fCc','#fYear','#fOwner'].forEach(s => $(s).value = '');
+    applyFilter(); toast('ล้างตัวกรองแล้ว', 'ok');
+  }],
+  ['ข้อมูล','✎','สลับโหมดแก้ไขตาราง','แก้ในตารางเหมือน Excel','edit mode', hasData, () => { goTab('table'); setEditMode(!editMode); }],
+  ['ข้อมูล','▥','แสดงทุกคอลัมน์','22 คอลัมน์','columns all', hasData, () => { visible = COLS.map(() => true); buildColMenu(); renderTable(); goTab('table'); }],
+  ['ข้อมูล','▤','เฉพาะคอลัมน์หลัก','ซ่อนคอลัมน์รอง','columns key main', hasData, () => {
+    const keep = new Set([1,2,3,4,5,9,11,13,19,21]);
+    visible = COLS.map((_,i) => keep.has(i)); buildColMenu(); renderTable(); goTab('table');
+  }],
+
+  ['ส่งออก','☁','ส่งขึ้น Google Sheet','เขียนทับชีต Data ทั้งแผ่น','send push upload google sheet', hasData, press('#gsRun')],
+  ['ส่งออก','⬇','ดาวน์โหลด Excel','ตามตัวกรองปัจจุบัน','excel xlsx download', hasData, press('#dlXlsx')],
+  ['ส่งออก','⬇','ดาวน์โหลด CSV','ตามตัวกรองปัจจุบัน','csv download', hasData, press('#dlCsv')],
+  ['ส่งออก','⇄','ทดสอบการเชื่อมต่อ','เช็ก URL และรหัสลับกับ Apps Script','test connection ping', null, () => { goTab('sheet'); $('#gsTest').click(); }],
+
+  ['ระบบ','◐','สลับธีมมืด / สว่าง','','theme dark light mode', null, press('#theme')],
+  ['ระบบ','✦','เปิด / ปิดเอฟเฟกต์','เคอร์เซอร์ ฉากหลัง และภาพเคลื่อนไหว','effects fx animation cursor', null, () => {
+    const c = $('#fxOn'); c.checked = !c.checked; c.dispatchEvent(new Event('change'));
+    toast(c.checked ? 'เปิดเอฟเฟกต์แล้ว' : 'ปิดเอฟเฟกต์แล้ว', 'ok');
+  }],
+  ['ระบบ','⌨','คีย์ลัดทั้งหมด','','keyboard shortcuts help', null, () => openKeys(), '?'],
+  ['ระบบ','↺','ล้างข้อมูล','เริ่มใหม่ ค่าตั้งค่ายังอยู่','reset clear new', null, press('#reset')],
+].map(([g,ico,t,s,kw,ok,run,key]) => ({g,ico,t,s,kw,ok,run,key}));
+
+const pal = {list:[], sel:0, back:null};
+
+function hl(text, q){
+  if (!q) return esc(text);
+  const i = text.toLowerCase().indexOf(q);
+  return i < 0 ? esc(text) : esc(text.slice(0,i)) + '<mark>' + esc(text.slice(i, i+q.length)) + '</mark>' + esc(text.slice(i+q.length));
+}
+
+function palRender(){
+  const q = $('#cmdQ').value.trim().toLowerCase();
+  const score = c => {
+    if (!q) return 1;
+    const t = c.t.toLowerCase();
+    if (t.startsWith(q)) return 3;
+    if (t.includes(q)) return 2;
+    return (c.s + ' ' + c.kw).toLowerCase().includes(q) ? 1 : 0;
+  };
+  pal.list = CMDS.map(c => [c, score(c)]).filter(x => x[1]).sort((a,b) => b[1]-a[1]).map(x => x[0]);
+  pal.sel = Math.min(pal.sel, Math.max(0, pal.list.length - 1));
+  let grp = '';
+  $('#cmdList').innerHTML = pal.list.length ? pal.list.map((c,i) => {
+    const head = !q && c.g !== grp ? `<div class="cmdgrp">${esc(grp = c.g)}</div>` : '';
+    const off = c.ok && !c.ok();
+    return head + `<button class="cmd ${i===pal.sel?'on':''}" data-i="${i}" role="option" aria-selected="${i===pal.sel}" ${off?'disabled':''}>
+      <span class="ci">${c.ico}</span>
+      <span class="cl">${hl(c.t, q)}${c.s ? `<small>${off ? 'ต้องรวมข้อมูลก่อน' : esc(c.s)}</small>` : ''}</span>
+      ${c.key ? `<kbd>${esc(c.key)}</kbd>` : ''}
+    </button>`;
+  }).join('') : '<div class="cmdnone">ไม่พบคำสั่งที่ตรงกับ “' + esc(q) + '”</div>';
+  $('#cmdList').querySelectorAll('.cmd').forEach(b => {
+    b.onclick = () => palRun(+b.dataset.i);
+    b.onmousemove = () => { if (pal.sel !== +b.dataset.i){ pal.sel = +b.dataset.i; palMark(); } };
+  });
+}
+function palMark(){
+  $('#cmdList').querySelectorAll('.cmd').forEach(b => {
+    const on = +b.dataset.i === pal.sel;
+    b.classList.toggle('on', on); b.setAttribute('aria-selected', on);
+    if (on) b.scrollIntoView({block:'nearest'});
+  });
+}
+function palRun(i){
+  const c = pal.list[i];
+  if (!c || (c.ok && !c.ok())) return;
+  closePal(false);
+  setTimeout(c.run, 0);
+}
+function openPal(){
+  closeKeys();
+  pal.back = document.activeElement;
+  $('#cmdQ').value = ''; pal.sel = 0;
+  palRender();
+  $('#cmdk').classList.add('on'); $('#cmdk').setAttribute('aria-hidden','false');
+  $('#cmdQ').focus();
+}
+function closePal(restore = true){
+  if (!$('#cmdk').classList.contains('on')) return;
+  $('#cmdk').classList.remove('on'); $('#cmdk').setAttribute('aria-hidden','true');
+  if (restore && pal.back && pal.back.focus) pal.back.focus();
+}
+
+const KEYS = [
+  [['Ctrl','K'], 'ค้นหาและสั่งงานทุกอย่าง'],
+  [['/'], 'ไปที่ช่องค้นหาในตาราง'],
+  [['1'],['5'], 'สลับแท็บ 1 ถึง 5'],
+  [['?'], 'เปิดหน้าต่างนี้'],
+  [['Esc'], 'ปิดหน้าต่างหรือแผงด้านข้าง'],
+  [['Enter'], 'โหมดแก้ไข · ลงแถวถัดไป'],
+  [['Tab'], 'โหมดแก้ไข · ไปช่องขวา'],
+];
+function openKeys(){
+  closePal(false);
+  $('#keyList').innerHTML = KEYS.map(k => {
+    const d = k[k.length - 1];
+    const keys = k.length === 3 ? `<kbd>${k[0][0]}</kbd>–<kbd>${k[1][0]}</kbd>` : k[0].map(x => `<kbd>${esc(x)}</kbd>`).join('');
+    return `<dt>${keys}</dt><dd>${esc(d)}</dd>`;
+  }).join('');
+  $('#keys').classList.add('on'); $('#keys').setAttribute('aria-hidden','false');
+  $('#keysClose').focus();
+}
+function closeKeys(){ $('#keys').classList.remove('on'); $('#keys').setAttribute('aria-hidden','true'); }
+
+$('#cmdBtn').onclick = openPal;
+$('#keysBtn').onclick = openKeys;
+$('#keysClose').onclick = closeKeys;
+$('#cmdQ').addEventListener('input', () => { pal.sel = 0; palRender(); });
+$('#cmdk').addEventListener('mousedown', e => { if (e.target.id === 'cmdk') closePal(); });
+$('#keys').addEventListener('mousedown', e => { if (e.target.id === 'keys') closeKeys(); });
+$('#cmdQ').addEventListener('keydown', e => {
+  const n = pal.list.length;
+  if (e.key === 'ArrowDown'){ e.preventDefault(); pal.sel = (pal.sel + 1) % (n || 1); palMark(); }
+  else if (e.key === 'ArrowUp'){ e.preventDefault(); pal.sel = (pal.sel - 1 + n) % (n || 1); palMark(); }
+  else if (e.key === 'Enter'){ e.preventDefault(); palRun(pal.sel); }
+});
+
+// ดักก่อนตัวจัดการคีย์ใน 20-wiring (capture) เพื่อให้ Esc ปิดหน้าต่างของเราก่อน
+document.addEventListener('keydown', e => {
+  const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){
+    e.preventDefault(); e.stopPropagation();
+    $('#cmdk').classList.contains('on') ? closePal() : openPal();
+    return;
+  }
+  if (e.key === 'Escape' && ($('#cmdk').classList.contains('on') || $('#keys').classList.contains('on'))){
+    e.stopPropagation(); closePal(); closeKeys(); return;
+  }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '?'){ e.preventDefault(); openKeys(); return; }
+  if (/^[1-5]$/.test(e.key) && hasData() && !$('#gsModal').classList.contains('on')){
+    const v = ['dash','table','pivot','qa','sheet'][+e.key - 1];
+    goTab(v);
+  }
+}, true);
 
 </script>
 </body>

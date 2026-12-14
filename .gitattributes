@@ -1,0 +1,6 @@
+# ให้ทุกไฟล์ข้อความเป็น LF เสมอ แม้เครื่องจะตั้ง core.autocrlf=true
+# tools/build.mjs จับ <link>/<script src> ด้วย regex แบบบรรทัด และเทสเทียบเนื้อไฟล์ทุกตัวอักษร
+* text=auto eol=lf
+*.xls binary
+*.xlsx binary
+*.tgz binary

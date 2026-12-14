@@ -32,7 +32,7 @@ function renderQA(){
     <div class="issue">
       <div class="ihead">
         <div class="ic">!</div>
-        <div style="flex:1;min-width:230px">
+        <div class="itxt">
           <h4>${esc(x[0])} <span class="n">${fmtInt(x[2].length)} แถว</span></h4>
           <p>${esc(x[1])}</p>
         </div>
